@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mortgage Calculator – Free &amp; Instant | NumNestHub</title>
+<meta name="description" content="Estimate your monthly mortgage payment including principal, interest, property tax, insurance and HOA, with an amortization schedule.">
+<link rel="canonical" href="https://numnesthub.com/finance/mortgage/">
+
+<meta property="og:type" content="website"><meta property="og:site_name" content="NumNestHub">
+<meta property="og:title" content="Mortgage Calculator – Free &amp; Instant | NumNestHub"><meta property="og:description" content="Estimate your monthly mortgage payment including principal, interest, property tax, insurance and HOA, with an amortization schedule."><meta property="og:url" content="https://numnesthub.com/finance/mortgage/">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#f3f6f9">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css?v=mx3qbeuo">
+<!-- Google AdSense: paste the auto-ads / publisher script here once the site is approved. -->
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Mortgage Calculator","url":"https://numnesthub.com/finance/mortgage/","applicationCategory":"FinanceApplication","operatingSystem":"Any","description":"Estimate your monthly mortgage payment including principal, interest, property tax, insurance and HOA, with an amortization schedule.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How much house can I afford?","acceptedAnswer":{"@type":"Answer","text":"A common guideline is to keep total housing costs under about 28% of gross monthly income, and all debt payments under about 36%. Lenders use their own limits."}},{"@type":"Question","name":"15-year or 30-year mortgage?","acceptedAnswer":{"@type":"Answer","text":"A 15-year loan has higher monthly payments but usually a lower rate and far less total interest. A 30-year loan keeps payments lower and gives more flexibility."}},{"@type":"Question","name":"Does this include PMI or closing costs?","acceptedAnswer":{"@type":"Answer","text":"No. Closing costs (often 2–5% of the price) are paid upfront, and PMI is extra when the down payment is below 20% on most conventional loans."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://numnesthub.com/"},{"@type":"ListItem","position":2,"name":"Finance","item":"https://numnesthub.com/finance/"},{"@type":"ListItem","position":3,"name":"Mortgage","item":"https://numnesthub.com/finance/mortgage/"}]}</script>
+<script type="module" src="/assets/app.js?v=mx3qbeuo"></script>
+</head>
+<body data-page="calc">
+<a class="skip" href="#app">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="NumNestHub home"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0ea5b7"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><path d="M7 19c2.5 4 15.5 4 18 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="11" cy="13" r="2.3" fill="#fff"/><circle cx="16" cy="11" r="2.3" fill="#fff" opacity=".85"/><circle cx="21" cy="13" r="2.3" fill="#fff" opacity=".7"/></svg><span>NumNest<b>Hub</b></span></a>
+    <nav class="main-nav" aria-label="Main">
+      <a href="/calculators/" data-nav="calculators"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg><span>Calculators</span></a>
+      <a href="/bhishi/" data-nav="bhishi"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M15 14.5c2.8-.6 6 1 6 4.5"/></svg><span>Bhishi</span></a>
+    </nav>
+    <form class="search" role="search" action="/calculators/" autocomplete="off">
+      <svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input type="search" name="q" placeholder="Search calculators…" aria-label="Search calculators">
+      <ul class="search-results" hidden></ul>
+    </form>
+  </div>
+</header>
+<main id="app" class="wrap" data-page="calc" data-title="Mortgage Calculator – Free &amp; Instant | NumNestHub">
+<nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/finance/">Finance</a></li><li aria-current="page">Mortgage</li></ol></nav>
+
+<div class="calc-layout">
+  <div class="tool-col">
+    <div class="page-head">
+      <span class="head-icon" data-anim="bounce"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg></span>
+      <div><h1>Mortgage Calculator</h1><p class="lead">Estimate your monthly mortgage payment including principal, interest, property tax, insurance and HOA, with an amortization schedule.</p></div>
+    </div>
+    <section class="card calc" data-calc="mortgage" aria-label="Mortgage Calculator">
+      <div class="calc-top">
+        <span class="live-dot">Live results</span>
+        <div class="calc-actions">
+          <label class="cur-pick"><span class="sr">Currency</span><select data-currency aria-label="Currency"></select></label>
+          <button type="button" class="btn-ghost" data-share title="Copy a link with these inputs">Share</button>
+          <button type="button" class="btn-ghost" data-reset>Reset</button>
+        </div>
+      </div>
+      <div class="calc-body">
+        <form class="calc-form" onsubmit="return false"><div class="field" data-field="price"><div class="label-row"><label for="f-price">Home price</label></div><div class="input-wrap"><span class="affix pre" data-cur>$</span><input type="number" inputmode="decimal" id="f-price" name="price" value="400000" min="10000" max="3000000" step="5000"></div><input type="range" class="range" aria-label="Home price slider" data-for="price" min="10000" max="3000000" step="5000" value="400000"></div><div class="field" data-field="down"><div class="label-row"><label for="f-down">Down payment</label><div class="presets" role="group" aria-label="Down payment presets"><button type="button" class="preset" data-preset="5" data-for="down">5%</button><button type="button" class="preset" data-preset="10" data-for="down">10%</button><button type="button" class="preset" data-preset="20" data-for="down">20%</button></div></div><div class="input-wrap"><input type="number" inputmode="decimal" id="f-down" name="down" value="20" min="0" max="90" step="1"><span class="affix suf">%</span></div><input type="range" class="range" aria-label="Down payment slider" data-for="down" min="0" max="90" step="1" value="20"></div><div class="field" data-field="r"><div class="label-row"><label for="f-r">Interest rate</label></div><div class="input-wrap"><input type="number" inputmode="decimal" id="f-r" name="r" value="6.5" min="0" max="15" step="0.05"><span class="affix suf">%</span></div><input type="range" class="range" aria-label="Interest rate slider" data-for="r" min="0" max="15" step="0.05" value="6.5"></div><div class="field" data-field="t"><label for="f-t">Loan term</label><div class="select-wrap"><select id="f-t" name="t"><option value="10">10 years</option><option value="15">15 years</option><option value="20">20 years</option><option value="25">25 years</option><option value="30" selected>30 years</option></select></div></div><div class="field" data-field="tax"><div class="label-row"><label for="f-tax">Property tax (yearly)</label></div><div class="input-wrap"><input type="number" inputmode="decimal" id="f-tax" name="tax" value="1.1" min="0" max="5" step="0.05"><span class="affix suf">%</span></div></div><div class="field" data-field="ins"><div class="label-row"><label for="f-ins">Home insurance (yearly)</label></div><div class="input-wrap"><span class="affix pre" data-cur>$</span><input type="number" inputmode="decimal" id="f-ins" name="ins" value="1500" min="0" step="100"></div></div><div class="field" data-field="hoa"><div class="label-row"><label for="f-hoa">HOA fees (monthly)</label></div><div class="input-wrap"><span class="affix pre" data-cur>$</span><input type="number" inputmode="decimal" id="f-hoa" name="hoa" value="0" min="0" step="10"></div></div></form>
+        <div class="results" aria-live="polite"><noscript><p>Please enable JavaScript to use this calculator.</p></noscript></div>
+      </div>
+    </section>
+    <article class="prose card">
+      <h2>About the Mortgage Calculator</h2>
+      <p>Your real monthly housing cost is more than the loan payment. This mortgage calculator adds property tax, homeowners insurance and HOA dues to principal and interest (often called PITI) so you can see what a home will actually cost each month.</p>
+      <h2>How it works</h2>
+      <p>The loan amount is the home price minus your down payment. That amount is repaid in equal monthly payments over the term. Early payments are mostly interest; by the final years they are mostly principal. Property tax and insurance are usually collected monthly into an escrow account alongside the loan payment.</p><p>A down payment under 20% on a conventional loan usually triggers private mortgage insurance (PMI), typically 0.3–1.5% of the loan per year, which is not included above.</p>
+      <h2>The formula</h2>
+      <p class="formula">M = L × r(1 + r)<sup>n</sup> / ((1 + r)<sup>n</sup> − 1)</p><p>where <strong>L</strong> is the loan amount, <strong>r</strong> the monthly rate and <strong>n</strong> the number of payments (30 years = 360). Monthly tax = home price × tax rate ÷ 12.</p>
+      <h2>Worked example</h2>
+      <p>A <strong>$400,000</strong> home with <strong>20%</strong> down leaves a $320,000 loan. At <strong>6.5%</strong> over <strong>30 years</strong>, principal and interest is about <strong>$2,023</strong>. Add 1.1% property tax ($367/month) and $1,500/year insurance ($125/month) for a total near <strong>$2,515</strong> a month.</p>
+      
+      <p class="note">Results are estimates for planning and education. They are not financial advice; actual rates, fees and taxes vary.</p>
+      <h2>Frequently asked questions</h2>
+      <div class="faqs"><details class="faq"><summary>How much house can I afford?</summary><p>A common guideline is to keep total housing costs under about 28% of gross monthly income, and all debt payments under about 36%. Lenders use their own limits.</p></details><details class="faq"><summary>15-year or 30-year mortgage?</summary><p>A 15-year loan has higher monthly payments but usually a lower rate and far less total interest. A 30-year loan keeps payments lower and gives more flexibility.</p></details><details class="faq"><summary>Does this include PMI or closing costs?</summary><p>No. Closing costs (often 2–5% of the price) are paid upfront, and PMI is extra when the down payment is below 20% on most conventional loans.</p></details></div>
+    </article>
+  </div>
+  <aside class="sidebar">
+    <div class="card side-card"><h2>More finance tools</h2><ul class="side-links"><li><a href="/finance/compound-interest/"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M5 16l4-4 3 3 7-7"/><path d="M15 8h4v4"/></svg><span>Compound Interest</span></a></li><li><a href="/finance/loan-emi/"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9v.01M18 15v.01"/></svg><span>Loan / EMI</span></a></li><li><a href="/finance/sip/"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3 4 5 6.5 5 9a5 5 0 0 1-10 0c0-2.5 2-5 5-9z"/><path d="M10 13a2 2 0 0 0 2 2"/></svg><span>SIP</span></a></li><li><a href="/finance/fixed-deposit/"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v2"/></svg><span>Fixed Deposit</span></a></li><li><a href="/finance/simple-interest/"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .9-3 2s1.3 1.7 3 2 3 .9 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6v2M12 16v2"/></svg><span>Simple Interest</span></a></li><li><a href="/finance/crypto-profit/"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15l-3-3c1-4 4-8 10-9-1 6-5 9-9 10z"/><path d="M9 12l-4 1-2 3 4 1M12 15l-1 4 3 2 1-4"/><circle cx="15" cy="9" r="1.5"/></svg><span>Crypto Profit</span></a></li></ul></div>
+    <div class="ad-slot ad-side" role="complementary" aria-label="Advertisement"><span>Advertisement</span></div>
+    <div class="card side-card"><h2>You might also like</h2><ul class="side-links"><li><a href="/tools/age/"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16v-7H4z"/><path d="M4 15c2 1.5 4 1.5 5.3 0 1.4 1.5 4 1.5 5.4 0 1.3 1.5 3.3 1.5 5.3 0"/><path d="M12 13V9"/><path d="M12 6.5c.8-.8.8-1.7 0-2.5-.8.8-.8 1.7 0 2.5z"/></svg><span>Age</span></a></li><li><a href="/fitness/calorie/"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-8.5z"/></svg><span>Calories / TDEE</span></a></li><li><a href="/tools/gpa/"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/><path d="M22 9v6"/></svg><span>GPA</span></a></li></ul></div>
+    <a class="card side-card bhishi-promo" href="/bhishi/"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M15 14.5c2.8-.6 6 1 6 4.5"/></svg><div><strong>Run a Bhishi group?</strong><span>Track members, draw dates and winners for free.</span></div></a>
+    <div class="ad-slot ad-side ad-sticky" role="complementary" aria-label="Advertisement"><span>Advertisement</span></div>
+  </aside>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand"><a class="brand" href="/"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0ea5b7"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><path d="M7 19c2.5 4 15.5 4 18 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="11" cy="13" r="2.3" fill="#fff"/><circle cx="16" cy="11" r="2.3" fill="#fff" opacity=".85"/><circle cx="21" cy="13" r="2.3" fill="#fff" opacity=".7"/></svg><span>NumNest<b>Hub</b></span></a><p>Free, fast, private calculators. Everything runs in your browser.</p></div>
+    <div class="footer-cols">
+      <div><h3>Calculators</h3><a href="/finance/">Finance</a><a href="/fitness/">Health & Fitness</a><a href="/tools/">Everyday Tools</a><a href="/calculators/">All calculators</a></div>
+      <div><h3>Popular</h3><a href="/finance/compound-interest/">Compound Interest</a><a href="/tools/percentage/">Percentage</a><a href="/fitness/bmi/">BMI</a><a href="/tools/gpa/">GPA</a><a href="/finance/loan-emi/">Loan / EMI</a></div>
+      <div><h3>NumNestHub</h3><a href="/about/">About</a><a href="/privacy/">Privacy Policy</a><a href="/terms/">Terms of Use</a><a href="/contact/">Contact</a></div>
+    </div>
+  </div>
+  <div class="wrap footer-bottom">© 2026 NumNestHub. Results are estimates for information only and are not financial, medical or legal advice.</div>
+</footer>
+</body>
+</html>

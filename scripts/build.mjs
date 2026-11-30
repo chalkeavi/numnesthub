@@ -1,0 +1,218 @@
+// Static page generator for numnesthub.com
+// Usage: node scripts/build.mjs   → writes HTML pages, sitemap.xml and robots.txt into ./site
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { CALCS, CATEGORIES, ICONS, urlFor } from '../site/assets/calcs.js';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', 'site');
+const ORIGIN = 'https://numnesthub.com';
+const VERSION = Date.now().toString(36);
+const YEAR = new Date().getFullYear();
+const pages = [];
+
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const strip = (s) => String(s).replace(/<[^>]+>/g, '');
+const icon = (name, cls = '') => `<svg class="ico ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
+
+const LOGO = `<svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0ea5b7"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><path d="M7 19c2.5 4 15.5 4 18 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="11" cy="13" r="2.3" fill="#fff"/><circle cx="16" cy="11" r="2.3" fill="#fff" opacity=".85"/><circle cx="21" cy="13" r="2.3" fill="#fff" opacity=".7"/></svg>`;
+
+function write(path, html) {
+  const file = join(ROOT, path.endsWith('/') ? path + 'index.html' : path);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, html);
+}
+
+function layout({ path, title, desc, body, crumbs = [], jsonld = [], page = 'page', noindex = false }) {
+  if (!noindex) pages.push(path);
+  const crumbHtml = crumbs.length
+    ? `<nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li>${crumbs.map(([n, u], i) => i === crumbs.length - 1 ? `<li aria-current="page">${esc(n)}</li>` : `<li><a href="${u}">${esc(n)}</a></li>`).join('')}</ol></nav>`
+    : '';
+  if (crumbs.length) jsonld.push({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['Home', '/'], ...crumbs].map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: ORIGIN + u })) });
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${ORIGIN}${path}">
+${noindex ? '<meta name="robots" content="noindex">' : ''}
+<meta property="og:type" content="website"><meta property="og:site_name" content="NumNestHub">
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${ORIGIN}${path}">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#f3f6f9">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css?v=${VERSION}">
+<!-- Google AdSense: paste the auto-ads / publisher script here once the site is approved. -->
+${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</script>`).join('\n')}
+<script type="module" src="/assets/app.js?v=${VERSION}"></script>
+</head>
+<body data-page="${page}">
+<a class="skip" href="#app">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="NumNestHub home">${LOGO}<span>NumNest<b>Hub</b></span></a>
+    <nav class="main-nav" aria-label="Main">
+      <a href="/calculators/" data-nav="calculators">${icon('percent')}<span>Calculators</span></a>
+      <a href="/bhishi/" data-nav="bhishi">${icon('group')}<span>Bhishi</span></a>
+    </nav>
+    <form class="search" role="search" action="/calculators/" autocomplete="off">
+      ${icon('search')}
+      <input type="search" name="q" placeholder="Search calculators…" aria-label="Search calculators">
+      <ul class="search-results" hidden></ul>
+    </form>
+  </div>
+</header>
+<main id="app" class="wrap" data-page="${page}" data-title="${esc(title)}">
+${crumbHtml}
+${body}
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand"><a class="brand" href="/">${LOGO}<span>NumNest<b>Hub</b></span></a><p>Free, fast, private calculators. Everything runs in your browser.</p></div>
+    <div class="footer-cols">
+      <div><h3>Calculators</h3>${Object.entries(CATEGORIES).map(([k, c]) => `<a href="/${k}/">${c.name}</a>`).join('')}<a href="/calculators/">All calculators</a></div>
+      <div><h3>Popular</h3>${['compound-interest', 'percentage', 'bmi', 'gpa', 'loan-emi'].map((s) => { const c = CALCS.find((x) => x.slug === s); return `<a href="${urlFor(c)}">${c.short}</a>`; }).join('')}</div>
+      <div><h3>NumNestHub</h3><a href="/about/">About</a><a href="/privacy/">Privacy Policy</a><a href="/terms/">Terms of Use</a><a href="/contact/">Contact</a></div>
+    </div>
+  </div>
+  <div class="wrap footer-bottom">© ${YEAR} NumNestHub. Results are estimates for information only and are not financial, medical or legal advice.</div>
+</footer>
+</body>
+</html>`;
+}
+
+// ---------- shared fragments ----------
+function tile(c, i) {
+  return `<a class="tile" href="${urlFor(c)}" data-slug="${c.slug}" data-cat="${c.cat}" data-anim="${c.anim}" style="--i:${i}">
+    <span class="tile-icon">${icon(c.icon)}</span>
+    <span class="tile-name">${esc(c.short)}</span>
+    <span class="tile-cat">${CATEGORIES[c.cat].name}</span>
+  </a>`;
+}
+function grid(list, withChips = true) {
+  const chips = withChips ? `<div class="chips" role="tablist" aria-label="Filter calculators"><button class="chip is-on" data-filter="all" type="button">All</button>${Object.entries(CATEGORIES).map(([k, c]) => `<button class="chip" data-filter="${k}" type="button">${c.name}</button>`).join('')}</div>` : '';
+  return `${chips}<div class="tile-grid" data-grid>${list.map(tile).join('')}</div><p class="grid-empty" hidden>No calculator matches that search yet.</p>`;
+}
+const adSlot = (cls = '') => `<div class="ad-slot ${cls}" role="complementary" aria-label="Advertisement"><span>Advertisement</span></div>`;
+
+function fieldHtml(f) {
+  const when = f.when ? ' data-when' : '';
+  if (f.type === 'select') {
+    return `<div class="field" data-field="${f.id}"${when}><label for="f-${f.id}">${f.label}</label><div class="select-wrap"><select id="f-${f.id}" name="${f.id}">${f.options.map(([v, l]) => `<option value="${v}"${String(v) === String(f.value) ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></div></div>`;
+  }
+  if (f.type === 'date') {
+    return `<div class="field" data-field="${f.id}"><label for="f-${f.id}">${f.label}</label><div class="input-wrap"><input type="date" id="f-${f.id}" name="${f.id}" value="${f.value}"></div></div>`;
+  }
+  if (f.type === 'rows') {
+    return `<div class="field field-rows" data-field="${f.id}"><div class="rows-head"><span>Course</span><span>Credits</span><span>Grade</span><span></span></div><div class="rows" data-rows></div><button type="button" class="btn-ghost" data-add-row>+ Add course</button></div>`;
+  }
+  const pre = f.unit === 'money' ? '<span class="affix pre" data-cur>$</span>' : '';
+  const suf = f.suffix ? `<span class="affix suf">${f.suffix}</span>` : '';
+  const attrs = ['min', 'max', 'step'].filter((k) => f[k] !== undefined).map((k) => `${k}="${f[k]}"`).join(' ');
+  const slider = f.slider ? `<input type="range" class="range" aria-label="${esc(f.label)} slider" data-for="${f.id}" min="${f.min}" max="${f.max}" step="${f.step}" value="${f.value}">` : '';
+  const presets = f.presets ? `<div class="presets" role="group" aria-label="${esc(f.label)} presets">${f.presets.map((p) => `<button type="button" class="preset" data-preset="${p}" data-for="${f.id}">${p}${f.suffix === '%' ? '%' : ''}</button>`).join('')}</div>` : '';
+  return `<div class="field" data-field="${f.id}"${when}><div class="label-row"><label for="f-${f.id}">${f.label}</label>${presets}</div><div class="input-wrap">${pre}<input type="number" inputmode="decimal" id="f-${f.id}" name="${f.id}" value="${f.value}" ${attrs}>${suf}</div>${slider}</div>`;
+}
+
+// ---------- calculator pages ----------
+for (const c of CALCS) {
+  const cat = CATEGORIES[c.cat];
+  const related = CALCS.filter((x) => x.cat === c.cat && x !== c).slice(0, 6);
+  const others = CALCS.filter((x) => x.cat !== c.cat).sort((a, b) => a.slug.localeCompare(b.slug)).filter((_, i) => i % 3 === 0).slice(0, 4);
+  const hasMoney = c.fields.some((f) => f.unit === 'money');
+  const ct = c.content;
+  const body = `
+<div class="calc-layout">
+  <div class="tool-col">
+    <div class="page-head">
+      <span class="head-icon" data-anim="${c.anim}">${icon(c.icon)}</span>
+      <div><h1>${esc(c.name)}</h1><p class="lead">${esc(c.desc)}</p></div>
+    </div>
+    <section class="card calc" data-calc="${c.slug}" aria-label="${esc(c.name)}">
+      <div class="calc-top">
+        <span class="live-dot">Live results</span>
+        <div class="calc-actions">
+          ${hasMoney ? `<label class="cur-pick"><span class="sr">Currency</span><select data-currency aria-label="Currency"></select></label>` : ''}
+          <button type="button" class="btn-ghost" data-share title="Copy a link with these inputs">Share</button>
+          <button type="button" class="btn-ghost" data-reset>Reset</button>
+        </div>
+      </div>
+      <div class="calc-body">
+        <form class="calc-form" onsubmit="return false">${c.fields.map(fieldHtml).join('')}</form>
+        <div class="results" aria-live="polite"><noscript><p>Please enable JavaScript to use this calculator.</p></noscript></div>
+      </div>
+    </section>
+    <article class="prose card">
+      <h2>About the ${esc(c.name)}</h2>
+      ${ct.intro}
+      <h2>How it works</h2>
+      ${ct.how}
+      <h2>The formula</h2>
+      ${ct.formula}
+      <h2>Worked example</h2>
+      ${ct.example}
+      ${ct.disclaimer || c.cat === 'fitness' ? '<p class="note">This tool gives general estimates and is not medical advice. Talk to a qualified professional about your own situation.</p>' : ''}
+      ${c.cat === 'finance' ? '<p class="note">Results are estimates for planning and education. They are not financial advice; actual rates, fees and taxes vary.</p>' : ''}
+      <h2>Frequently asked questions</h2>
+      <div class="faqs">${ct.faqs.map(([q, a]) => `<details class="faq"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
+    </article>
+  </div>
+  <aside class="sidebar">
+    <div class="card side-card"><h2>More ${cat.name.toLowerCase().replace(/ tools$/, '')} tools</h2><ul class="side-links">${related.map((r) => `<li><a href="${urlFor(r)}">${icon(r.icon)}<span>${esc(r.short)}</span></a></li>`).join('')}</ul></div>
+    ${adSlot('ad-side')}
+    <div class="card side-card"><h2>You might also like</h2><ul class="side-links">${others.map((r) => `<li><a href="${urlFor(r)}">${icon(r.icon)}<span>${esc(r.short)}</span></a></li>`).join('')}</ul></div>
+    <a class="card side-card bhishi-promo" href="/bhishi/">${icon('group')}<div><strong>Run a Bhishi group?</strong><span>Track members, draw dates and winners for free.</span></div></a>
+    ${adSlot('ad-side ad-sticky')}
+  </aside>
+</div>`;
+  const jsonld = [
+    { '@context': 'https://schema.org', '@type': 'WebApplication', name: c.name, url: ORIGIN + urlFor(c), applicationCategory: c.cat === 'finance' ? 'FinanceApplication' : c.cat === 'fitness' ? 'HealthApplication' : 'UtilitiesApplication', operatingSystem: 'Any', description: c.desc, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } },
+    { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: ct.faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+  ];
+  write(urlFor(c), layout({ path: urlFor(c), title: `${c.name} – Free & Instant | NumNestHub`, desc: c.desc, body, crumbs: [[cat.name, `/${c.cat}/`], [c.short, urlFor(c)]], jsonld, page: 'calc' }));
+}
+
+// ---------- hub, home, categories ----------
+const hubIntro = `<div class="hub-head"><h1>Calculators</h1><p class="lead">Tap any calculator to open it. Every one updates live as you type, works on your phone and keeps your numbers private in your browser.</p></div>`;
+write('/calculators/', layout({ path: '/calculators/', title: 'All Free Online Calculators | NumNestHub', desc: `${CALCS.length} free online calculators for money, health and everyday maths: compound interest, EMI, mortgage, SIP, BMI, calories, percentage, GPA, age and more.`, page: 'hub', crumbs: [['Calculators', '/calculators/']], body: `${hubIntro}${grid(CALCS)}${adSlot('ad-wide')}` }));
+
+for (const [k, cat] of Object.entries(CATEGORIES)) {
+  const list = CALCS.filter((c) => c.cat === k);
+  write(`/${k}/`, layout({ path: `/${k}/`, title: `${cat.name} Calculators | NumNestHub`, desc: `${cat.blurb} Free ${cat.name.toLowerCase()} calculators: ${list.map((c) => c.short).join(', ')}.`, page: 'hub', crumbs: [[cat.name, `/${k}/`]], body: `<div class="hub-head"><h1>${cat.name} calculators</h1><p class="lead">${cat.blurb}</p></div>${grid(list, false)}<p class="center"><a class="btn-ghost" href="/calculators/">See all calculators</a></p>${adSlot('ad-wide')}` }));
+}
+
+write('/', layout({
+  path: '/', page: 'hub', title: 'NumNestHub – Free Online Calculators & Bhishi Group Manager', desc: 'Calm, fast and free calculators for finance, fitness and everyday maths, plus a simple Bhishi (rotating savings group) manager. No sign-up.',
+  jsonld: [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'NumNestHub', url: ORIGIN + '/', potentialAction: { '@type': 'SearchAction', target: ORIGIN + '/calculators/?q={q}', 'query-input': 'required name=q' } }],
+  body: `<section class="hero"><p class="eyebrow">Free · Private · No sign-up</p><h1>Every number you need,<br><span class="grad">in one calm place.</span></h1><p class="lead">Money, health and everyday maths calculators that update as you type. Pick one below and watch it open.</p></section>
+${grid(CALCS)}
+<section class="home-cards">
+  <a class="card bhishi-card" href="/bhishi/">${icon('group')}<div><h2>Bhishi group manager</h2><p>Create a group, invite members on WhatsApp, track monthly draws and winners. Free.</p><span class="link-arrow">Open Bhishi →</span></div></a>
+  <div class="card"><h2>Why NumNestHub?</h2><ul class="ticks"><li>Results update live with sliders and quick presets</li><li>Each tool explains its formula with a worked example</li><li>Works offline-fast on any phone; nothing you type is uploaded</li></ul></div>
+</section>
+${adSlot('ad-wide')}`,
+}));
+
+// ---------- Bhishi (placeholder until the existing app is merged in) ----------
+write('/bhishi/', layout({
+  path: '/bhishi/', page: 'bhishi', title: 'Bhishi Group Manager – Free Rotating Savings Tracker | NumNestHub', desc: 'Create a Bhishi (committee / chit) group, invite members over WhatsApp, and run a fair monthly draw. Free and simple.', crumbs: [['Bhishi', '/bhishi/']],
+  body: `<section class="card bhishi-landing"><span class="head-icon">${icon('group')}</span><h1>Bhishi group manager</h1><p class="lead">Create a group, add members by phone, and run a fair animated draw every month. Members get a WhatsApp link to view the group; only the admin can draw.</p><div id="bhishi-root" class="bhishi-actions"><a class="btn" href="#" aria-disabled="true">Create new Bhishi</a><a class="btn-ghost" href="#" aria-disabled="true">Open existing Bhishi</a></div><p class="note">The Bhishi app is being moved into this site from its own project. This page is a placeholder until that move is done.</p></section>`,
+}));
+
+// ---------- static info pages ----------
+const info = (path, title, desc, html) => write(path, layout({ path, title: `${title} | NumNestHub`, desc, crumbs: [[title, path]], body: `<article class="card prose narrow"><h1>${title}</h1>${html}</article>` }));
+info('/about/', 'About', 'About NumNestHub, a free collection of calculators and the Bhishi group manager.', `<p>NumNestHub is a free collection of calculators for money, health and everyday maths, plus a simple manager for Bhishi (rotating savings) groups. Our goal is simple: answers you can trust, explained in plain language, without sign-ups or clutter.</p><p>Every calculator runs entirely in your browser. The numbers you type are not sent to our servers. Each tool explains the formula it uses and walks through a real example, so you can check the maths yourself.</p><p>We are an independent site supported by advertising. If you spot an error or want a new calculator, please <a href="/contact/">get in touch</a>.</p>`);
+info('/privacy/', 'Privacy Policy', 'How NumNestHub handles your data, cookies and advertising.', `<p><em>Last updated: ${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</em></p><h2>Calculators</h2><p>Calculator inputs are processed in your browser and are not sent to or stored on our servers. We may remember small preferences, such as your chosen currency, in your browser's local storage.</p><h2>Bhishi groups</h2><p>If you create or join a Bhishi group, we store the group name, amount, dates, member names and phone numbers needed to run the group. This data is stored with our database provider (Supabase) and is visible only to members of that group via their invite link. Ask the group admin or contact us to delete a group.</p><h2>Advertising and cookies</h2><p>We use Google AdSense to show ads. Google and its partners use cookies to serve ads based on your prior visits to this and other websites. You can opt out of personalised advertising at <a href="https://www.google.com/settings/ads" rel="nofollow">Google Ads Settings</a> or <a href="https://www.aboutads.info/choices/" rel="nofollow">aboutads.info</a>. Where required by law (for example in the EEA and UK), we ask for your consent before using such cookies.</p><h2>Analytics</h2><p>We may use privacy-friendly, aggregate analytics to understand which pages are used. These do not identify you personally.</p><h2>Children</h2><p>This site is not directed at children under 13.</p><h2>Contact</h2><p>Questions about privacy? See our <a href="/contact/">contact page</a>.</p>`);
+info('/terms/', 'Terms of Use', 'Terms of use for NumNestHub calculators and tools.', `<p>By using NumNestHub you agree to these terms.</p><h2>Information only</h2><p>Calculators provide estimates for general information and education. They are not financial, tax, medical or legal advice. Always confirm important numbers with a qualified professional or the relevant provider.</p><h2>No warranty</h2><p>We work hard to keep every formula accurate, but the site is provided "as is" without warranties of any kind. We are not liable for decisions made based on results from this site.</p><h2>Bhishi groups</h2><p>The Bhishi manager is a record-keeping tool. NumNestHub does not collect, hold or transfer money and is not a party to any arrangement between group members. Members are responsible for following local laws on savings groups.</p><h2>Acceptable use</h2><p>Do not misuse the site, attempt to disrupt it, or use it to send unsolicited messages.</p><h2>Changes</h2><p>We may update these terms; continued use means you accept the updated version.</p>`);
+info('/contact/', 'Contact', 'Contact NumNestHub with feedback, corrections or calculator requests.', `<p>We read every message. Found a mistake, want a new calculator, or have a question about Bhishi groups?</p><p>Email: <a href="mailto:hello@numnesthub.com">hello@numnesthub.com</a></p><p>We usually reply within two working days.</p>`);
+
+// ---------- 404, sitemap, robots ----------
+write('/404.html', layout({ path: '/404.html', noindex: true, title: 'Page not found | NumNestHub', desc: 'Page not found.', page: 'hub', body: `<div class="hub-head"><h1>That page wandered off.</h1><p class="lead">Try one of these calculators instead.</p></div>${grid(CALCS, false)}` }));
+const today = new Date().toISOString().slice(0, 10);
+writeFileSync(join(ROOT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `  <url><loc>${ORIGIN}${p}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+writeFileSync(join(ROOT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`);
+console.log(`Built ${pages.length} pages + 404, sitemap.xml, robots.txt`);

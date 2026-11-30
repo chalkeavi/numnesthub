@@ -1,0 +1,10 @@
+{
+  "name": "numnesthub",
+  "private": true,
+  "type": "module",
+  "description": "NumNestHub: free calculators and the Bhishi group manager (numnesthub.com)",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "serve": "npx --yes serve site -l 4173"
+  }
+}

@@ -94,9 +94,17 @@ function tile(c, i) {
   </a>`;
 }
 function grid(list, withChips = true) {
-  const chips = withChips ? `<div class="chips" role="tablist" aria-label="Filter calculators"><button class="chip is-on" data-filter="all" type="button">All</button>${Object.entries(CATEGORIES).map(([k, c]) => `<button class="chip" data-filter="${k}" type="button">${c.name}</button>`).join('')}</div>` : '';
-  return `${chips}<div class="tile-grid" data-grid>${list.map(tile).join('')}</div><p class="grid-empty" hidden>No calculator matches that search yet.</p>`;
+  const chips = withChips ? `<div class="chips" role="tablist" aria-label="Filter calculators"><button class="chip is-on" data-filter="all" type="button">All</button>${Object.entries(CATEGORIES).map(([k, c]) => `<button class="chip" data-filter="${k}" type="button" data-cat="${k}"><i></i>${c.name}</button>`).join('')}</div>` : '';
+  const cats = Object.keys(CATEGORIES).filter((k) => list.some((c) => c.cat === k));
+  let i = 0;
+  const groups = cats.map((k) => {
+    const items = list.filter((c) => c.cat === k);
+    const head = cats.length > 1 ? `<div class="cat-head"><span class="cat-badge">${icon(CAT_ICON[k])}</span><div><h2>${CATEGORIES[k].name} <small>${items.length}</small></h2><p>${CATEGORIES[k].blurb}</p></div><a class="cat-all" href="/${k}/">View all</a></div>` : '';
+    return `<section class="cat-group" data-cat="${k}" aria-label="${CATEGORIES[k].name} calculators">${head}<div class="tile-grid">${items.map((c) => tile(c, i++)).join('')}</div></section>`;
+  }).join('');
+  return `${chips}<div class="tile-groups" data-grid>${groups}</div><p class="grid-empty" hidden>No calculator matches that search yet.</p>`;
 }
+const CAT_ICON = { finance: 'coins', fitness: 'heart', tools: 'percent' };
 const adSlot = (cls = '') => `<div class="ad-slot ${cls}" role="complementary" aria-label="Advertisement"><span>Advertisement</span></div>`;
 
 function fieldHtml(f) {
@@ -126,7 +134,7 @@ for (const c of CALCS) {
   const hasMoney = c.fields.some((f) => f.unit === 'money');
   const ct = c.content;
   const body = `
-<div class="calc-layout">
+<div class="calc-layout" data-cat="${c.cat}">
   <div class="tool-col">
     <div class="page-head">
       <span class="head-icon" data-anim="${c.anim}">${icon(c.icon)}</span>

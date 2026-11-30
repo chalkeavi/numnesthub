@@ -181,7 +181,11 @@ function initHub(app) {
   $$('.chip', app).forEach((chip) => chip.addEventListener('click', () => {
     $$('.chip', app).forEach((x) => x.classList.toggle('is-on', x === chip));
     const k = chip.dataset.filter; let i = 0;
-    $$('.tile', grid).forEach((t) => { const show = k === 'all' || t.dataset.cat === k; t.classList.toggle('is-hidden', !show); if (show) { t.style.setProperty('--i', i++); t.style.animation = 'none'; void t.offsetWidth; t.style.animation = ''; } });
+    $$('.tile', grid).forEach((t) => t.classList.toggle('is-hidden', false));
+    $$('.cat-group', grid).forEach((g) => { g.hidden = !(k === 'all' || g.dataset.cat === k); });
+    $$('.cat-group:not([hidden]) .tile', grid).forEach((t) => { t.style.setProperty('--i', i++); t.style.animation = 'none'; void t.offsetWidth; t.style.animation = ''; });
+    const inp = $('.search input'); if (inp) inp.value = '';
+    const empty = $('#app .grid-empty'); if (empty) empty.hidden = true;
   }));
   const q = new URLSearchParams(location.search).get('q');
   if (q) { const inp = $('.search input'); inp.value = q; filterTiles(q); }
@@ -191,18 +195,19 @@ function filterTiles(q) {
   const grid = $('#app [data-grid]'); if (!grid) return false;
   const hits = new Set(search(q).map((c) => c.slug)); let shown = 0;
   $$('.tile', grid).forEach((t) => { const ok = !q.trim() || hits.has(t.dataset.slug); t.classList.toggle('is-hidden', !ok); if (ok) shown++; });
+  $$('.cat-group', grid).forEach((g) => { g.hidden = !$('.tile:not(.is-hidden)', g); });
   const empty = $('#app .grid-empty'); if (empty) empty.hidden = shown > 0;
   if (q.trim()) $$('#app .chip').forEach((x) => x.classList.toggle('is-on', x.dataset.filter === 'all'));
   return true;
 }
 
 async function launch(tile) {
-  const url = tile.getAttribute('href'); const grid = tile.closest('.tile-grid');
+  const url = tile.getAttribute('href'); const grid = tile.closest('[data-grid]');
   const pageP = fetchPage(url);
   if (reduce) return swap(url, await pageP.catch(() => null), true);
   grid.classList.add('is-launching');
   const r0 = tile.getBoundingClientRect(); const cx = r0.left + r0.width / 2, cy = r0.top + r0.height / 2;
-  for (const t of $$('.tile:not(.is-hidden)', grid)) {
+  for (const t of $$('.cat-group:not([hidden]) .tile:not(.is-hidden)', grid)) {
     if (t === tile) continue;
     const r = t.getBoundingClientRect(); const dx = r.left + r.width / 2 - cx; const dy = r.top + r.height / 2 - cy;
     const dir = Math.abs(dx) < r.width / 2 ? (dy < 0 ? 'fly-u' : 'fly-d') : dx < 0 ? 'fly-l' : 'fly-r';
@@ -298,7 +303,7 @@ sInput.addEventListener('keydown', (e) => {
 });
 sForm.addEventListener('submit', (e) => {
   e.preventDefault();
-  const first = $('#app .tile:not(.is-hidden)') && sInput.value.trim() ? $('#app .tile:not(.is-hidden)') : null;
+  const first = sInput.value.trim() ? $('#app .cat-group:not([hidden]) .tile:not(.is-hidden)') : null;
   if (first) { sInput.blur(); launch(first); return; }
   const link = $$('a', sList)[hl] || null; const best = search(sInput.value)[0];
   const href = link?.getAttribute('href') || (best && urlFor(best));

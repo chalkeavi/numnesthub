@@ -54,7 +54,13 @@ function hubSite() {
     name: 'hub-site',
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
-        const path = decodeURIComponent((req.url || '').split('?')[0])
+        const [rawPath, query] = (req.url || '').split('?')
+        const path = decodeURIComponent(rawPath)
+        // /bhishi without the slash: redirect like Cloudflare does, instead of Vite's "base URL" notice
+        if (path === '/bhishi') {
+          res.writeHead(302, { Location: '/bhishi/' + (query ? `?${query}` : '') })
+          return res.end()
+        }
         if (path.startsWith('/bhishi') || path.startsWith('/api/') || path.startsWith('/@')) return next()
         let file = resolve(hub, '.' + path)
         if (file !== hub && !file.startsWith(hub + '/')) return next()

@@ -1,0 +1,2 @@
+# Bhishi app (single-page app): every group page loads the app shell
+/bhishi/dashboard/*  /bhishi/  200

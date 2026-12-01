@@ -17,4 +17,10 @@ cd site && python3 -m http.server 4173   # open http://localhost:4173
 Create a Pages project from this repo with **no build command** and **output directory `site`**, then add the custom domain `numnesthub.com`.
 
 ## Bhishi
-`/bhishi/` is a placeholder until the existing Bhishi app is moved in. It will use Supabase (free tier).
+`site/bhishi/` is the **built** Bhishi app. Its source lives in the separate `BhishiPay` project (React + Vite).
+To update it, run `npm run build:hub` inside `BhishiPay/`; that rebuilds straight into `site/bhishi/`. Don't edit the files here by hand, and `scripts/build.mjs` deliberately leaves this folder alone.
+
+- Group pages (`/bhishi/dashboard/<id>`) are served by the rewrite in `site/_redirects`.
+- Emails (invites, login codes, reminders, winners) go through the Pages Function `functions/api/send-email.js` using Brevo's free tier. In Cloudflare Pages → Settings → Variables and Secrets add `BREVO_API_KEY` (secret), `SENDER_EMAIL`, `SENDER_NAME`.
+- Run everything locally, including emails: put those three values in a `.dev.vars` file here (gitignored), then `npx wrangler pages dev site`.
+- Data is still kept in each browser until Supabase is connected.

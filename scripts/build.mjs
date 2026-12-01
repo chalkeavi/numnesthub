@@ -205,11 +205,10 @@ ${grid(CALCS)}
 ${adSlot('ad-wide')}`,
 }));
 
-// ---------- Bhishi (placeholder until the existing app is merged in) ----------
-write('/bhishi/', layout({
-  path: '/bhishi/', page: 'bhishi', title: 'Bhishi Group Manager – Free Rotating Savings Tracker | NumNestHub', desc: 'Create a Bhishi (committee / chit) group, invite members over WhatsApp, and run a fair monthly draw. Free and simple.', crumbs: [['Bhishi', '/bhishi/']],
-  body: `<section class="card bhishi-landing"><span class="head-icon">${icon('group')}</span><h1>Bhishi group manager</h1><p class="lead">Create a group, add members by phone, and run a fair animated draw every month. Members get a WhatsApp link to view the group; only the admin can draw.</p><div id="bhishi-root" class="bhishi-actions"><a class="btn" href="#" aria-disabled="true">Create new Bhishi</a><a class="btn-ghost" href="#" aria-disabled="true">Open existing Bhishi</a></div><p class="note">The Bhishi app is being moved into this site from its own project. This page is a placeholder until that move is done.</p></section>`,
-}));
+// ---------- Bhishi ----------
+// site/bhishi/ is the built Bhishi app (from the BhishiPay project: `npm run build:hub`).
+// Don't generate it here or we'd overwrite the app; just list it in the sitemap.
+pages.push('/bhishi/')
 
 // ---------- static info pages ----------
 const info = (path, title, desc, html) => write(path, layout({ path, title: `${title} | NumNestHub`, desc, crumbs: [[title, path]], body: `<article class="card prose narrow"><h1>${title}</h1>${html}</article>` }));

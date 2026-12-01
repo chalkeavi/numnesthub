@@ -25,6 +25,18 @@ export async function requestOtp(email, { anyEmail = false } = {}) {
   const e = normEmail(email)
   localStorage.setItem('bhishi_last_email', e)
 
+  // Members: the server sends a code only if this email is in a Bhishi (same reply either way)
+  if (supabase && !anyEmail) {
+    const res = await fetch('/api/login-code', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: e }),
+    }).catch(() => null)
+    if (!res?.ok) throw new Error('Could not send the code. Try again.')
+    return { testCode: null }
+  }
+
+  // Group creators prove their email directly with Supabase
   if (supabase) {
     const { error } = await supabase.auth.signInWithOtp({ email: e, options: { shouldCreateUser: true } })
     if (error) throw new Error(error.status === 429 ? 'Too many codes asked for. Wait a minute and try again.' : 'Could not send the code. Try again.')

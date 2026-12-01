@@ -1,0 +1,46 @@
+/* src/components/bhishi/MembersTable.module.css */
+.tableWrap { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; }
+.table th {
+  text-align: left; font-size: .74rem; font-weight: 600;
+  color: var(--muted); text-transform: uppercase; letter-spacing: .5px;
+  padding: 8px 12px; border-bottom: 1px solid var(--border-2);
+}
+.table td {
+  padding: 12px; font-size: .88rem;
+  border-bottom: 1px dashed var(--border);
+  vertical-align: middle;
+}
+.table tr:last-child td { border-bottom: none; }
+.table tr:hover td { background: var(--surface-2); }
+
+.nameCell { display: flex; align-items: center; gap: 10px; }
+.memberName { font-weight: 600; }
+.adminPill {
+  margin-left: 7px; font-family: var(--font-mono); font-size: .6rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .08em;
+  padding: 1px 6px; border-radius: var(--r-sm);
+  background: var(--gold-lt); color: var(--gold-dark);
+}
+
+
+/* Admin: add / edit members */
+.adminBar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  margin: -4px 0 12px; padding: 10px 12px; border-radius: var(--r-md, 10px);
+  background: var(--surface-2); border: 1px dashed var(--border);
+}
+.adminBar p { margin: 0; }
+.addBtn, .editBtn {
+  font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer;
+  border-radius: 999px; border: 1px solid var(--border-2); background: var(--surface, #fff); color: var(--accent);
+  padding: 6px 14px; white-space: nowrap;
+}
+.addBtn:hover, .editBtn:hover { border-color: var(--accent); }
+.editBtn { padding: 4px 12px; font-size: .75rem; }
+.adminCheck {
+  display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+  font-size: .82rem; font-weight: 600; color: var(--text-2); margin: 4px 0 18px;
+}
+.adminCheck input { accent-color: var(--accent); width: 16px; height: 16px; }
+.modalActions { display: flex; gap: 10px; }

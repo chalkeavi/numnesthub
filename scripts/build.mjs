@@ -17,6 +17,12 @@ const icon = (name, cls = '') => `<svg class="ico ${cls}" viewBox="0 0 24 24" fi
 
 const LOGO = `<svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0ea5b7"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><path d="M7 19c2.5 4 15.5 4 18 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="11" cy="13" r="2.3" fill="#fff"/><circle cx="16" cy="11" r="2.3" fill="#fff" opacity=".85"/><circle cx="21" cy="13" r="2.3" fill="#fff" opacity=".7"/></svg>`;
 
+// Header drop-down menu: [href, icon, title, subtitle][]
+const navMenu = (key, ico, label, items) => `<div class="nav-menu" data-nav="${key}">
+        <button type="button" class="nav-top" aria-expanded="false" aria-haspopup="true">${icon(ico)}<span>${label}</span>${icon('chev', 'chev')}</button>
+        <div class="nav-drop">${items.map(([href, i, title, sub]) => `<a href="${href}">${icon(i)}<span><strong>${title}</strong><small>${sub}</small></span></a>`).join('')}</div>
+      </div>`;
+
 function write(path, html) {
   const file = join(ROOT, path.endsWith('/') ? path + 'index.html' : path);
   mkdirSync(dirname(file), { recursive: true });
@@ -57,7 +63,8 @@ ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</sc
     <a class="brand" href="/" aria-label="NumNestHub home">${LOGO}<span>NumNest<b>Hub</b></span></a>
     <nav class="main-nav" aria-label="Main">
       <a href="/calculators/" data-nav="calculators">${icon('percent')}<span>Calculators</span></a>
-      <a href="/bhishi/" data-nav="bhishi">${icon('group')}<span>Bhishi</span></a>
+      ${navMenu('tools', 'wrench', 'Tools', [['/bhishi/', 'group', 'Bhishi', 'Run a savings group: members, draws, winners']])}
+      ${navMenu('science', 'atom', 'Science', [['/science/periodic-table/', 'atom', 'Periodic Table', 'Coming soon']])}
     </nav>
     <form class="search" role="search" action="/calculators/" autocomplete="off">
       ${icon('search')}
@@ -205,11 +212,10 @@ ${grid(CALCS)}
 ${adSlot('ad-wide')}`,
 }));
 
-// ---------- Bhishi (placeholder until the existing app is merged in) ----------
-write('/bhishi/', layout({
-  path: '/bhishi/', page: 'bhishi', title: 'Bhishi Group Manager – Free Rotating Savings Tracker | NumNestHub', desc: 'Create a Bhishi (committee / chit) group, invite members over WhatsApp, and run a fair monthly draw. Free and simple.', crumbs: [['Bhishi', '/bhishi/']],
-  body: `<section class="card bhishi-landing"><span class="head-icon">${icon('group')}</span><h1>Bhishi group manager</h1><p class="lead">Create a group, add members by phone, and run a fair animated draw every month. Members get a WhatsApp link to view the group; only the admin can draw.</p><div id="bhishi-root" class="bhishi-actions"><a class="btn" href="#" aria-disabled="true">Create new Bhishi</a><a class="btn-ghost" href="#" aria-disabled="true">Open existing Bhishi</a></div><p class="note">The Bhishi app is being moved into this site from its own project. This page is a placeholder until that move is done.</p></section>`,
-}));
+// ---------- Bhishi ----------
+// site/bhishi/ is the built Bhishi app (from the BhishiPay project: `npm run build:hub`).
+// Don't generate it here or we'd overwrite the app; just list it in the sitemap.
+pages.push('/bhishi/')
 
 // ---------- static info pages ----------
 const info = (path, title, desc, html) => write(path, layout({ path, title: `${title} | NumNestHub`, desc, crumbs: [[title, path]], body: `<article class="card prose narrow"><h1>${title}</h1>${html}</article>` }));
@@ -219,6 +225,15 @@ info('/terms/', 'Terms of Use', 'Terms of use for NumNestHub calculators and too
 info('/contact/', 'Contact', 'Contact NumNestHub with feedback, corrections or calculator requests.', `<p>We read every message. Found a mistake, want a new calculator, or have a question about Bhishi groups?</p><p>Email: <a href="mailto:hello@numnesthub.com">hello@numnesthub.com</a></p><p>We usually reply within two working days.</p>`);
 
 // ---------- 404, sitemap, robots ----------
+// Science section: placeholder until the periodic table ships (noindex: no thin pages in search)
+write('/science/periodic-table/', layout({
+  path: '/science/periodic-table/', noindex: true, page: 'science',
+  title: 'Interactive Periodic Table – Coming Soon | NumNestHub',
+  desc: 'An interactive periodic table with a page for each of the 118 elements is coming soon to NumNestHub.',
+  crumbs: [['Periodic Table', '/science/periodic-table/']],
+  body: `<section class="card soon">${icon('atom', 'soon-ico')}<p class="soon-kicker">Science · Coming soon</p><h1>Interactive Periodic Table</h1><p class="lead">All 118 elements, each with its own page: atomic number, mass, electron configuration, uses and history. We're building it now.</p><div class="soon-actions"><a class="btn" href="/calculators/">Browse calculators</a><a class="btn-ghost" href="/bhishi/">Try Bhishi</a></div></section>`,
+}));
+
 write('/404.html', layout({ path: '/404.html', noindex: true, title: 'Page not found | NumNestHub', desc: 'Page not found.', page: 'hub', body: `<div class="hub-head"><h1>That page wandered off.</h1><p class="lead">Try one of these calculators instead.</p></div>${grid(CALCS, false)}` }));
 const today = new Date().toISOString().slice(0, 10);
 writeFileSync(join(ROOT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `  <url><loc>${ORIGIN}${p}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);

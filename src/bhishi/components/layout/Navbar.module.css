@@ -1,0 +1,9 @@
+/* src/components/layout/Navbar.module.css
+   The look comes from the hub's .site-header styles; these only place the
+   Bhishi buttons next to the search box. */
+.nav { z-index: var(--z-nav); }
+.search { flex: 0 1 240px; }
+.actions { display: flex; gap: 8px; align-items: center; flex: none; }
+.actions button { white-space: nowrap; }
+@media (max-width: 900px) { .search { display: none; } .actions { margin-left: auto; } }
+@media (max-width: 640px) { .actions { width: 100%; justify-content: flex-end; order: 4; } }

@@ -1,0 +1,100 @@
+/* src/components/bhishi/DrawSection.module.css */
+.wrap {
+  background:
+    radial-gradient(120% 80% at 0% 0%, rgba(14,165,183,.35), transparent 60%),
+    radial-gradient(120% 80% at 100% 100%, rgba(37,99,235,.35), transparent 60%),
+    #0f2233;
+  border: none;
+  border-radius: var(--r-lg);
+  padding: 30px 24px 28px;
+  text-align: center;
+  color: #eaf0f5;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-lg);
+}
+.kicker {
+  font-family: var(--font-mono); font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .14em; color: #7fe0ea;
+}
+.title { font-size: 2rem; color: #fff; margin: 6px 0 4px; }
+.date  { font-size: .86rem; opacity: .75; margin-bottom: 22px; }
+
+.stage {
+  position: relative; width: min(340px, 82vw); aspect-ratio: 1; margin: 0 auto;
+}
+.wheel {
+  width: 100%; height: 100%; border-radius: 50%;
+  box-shadow: 0 0 0 8px #0f2233, 0 0 0 10px var(--gold);
+  will-change: transform;
+}
+.label { font-family: var(--font); font-size: 13px; font-weight: 700; }
+
+/* Pointer at 12 o'clock; it kicks on every slice that passes */
+.pointer {
+  position: absolute; top: -18px; left: 50%; z-index: 2;
+  width: 0; height: 0; margin-left: -14px;
+  border-left: 14px solid transparent; border-right: 14px solid transparent;
+  border-top: 30px solid var(--gold);
+  filter: drop-shadow(0 2px 0 #0f2233);
+  transform-origin: 50% 0;
+}
+.live .pointer { animation: kick .14s ease-out; }
+@keyframes kick { 0% { } 100% { transform: rotate(0); } }
+
+.hub {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: 76px; height: 76px; border-radius: 50%;
+  background: var(--grad); color: #fff; border: 3px solid #fff;
+  font-family: var(--font-mono); font-weight: 700; font-size: .95rem; letter-spacing: .08em;
+  box-shadow: 0 4px 0 #0f2233; transition: transform var(--t-fast);
+}
+.hub:not(:disabled):hover { transform: translate(-50%, -52%) scale(1.05); }
+.hub:not(:disabled) { animation: breathe 1.8s ease-in-out infinite; }
+.hub:disabled { cursor: default; }
+@keyframes breathe { 50% { box-shadow: 0 4px 0 #0f2233, 0 0 0 10px rgba(14,154,167,.25); } }
+
+.live .wheel { box-shadow: 0 0 0 8px #0f2233, 0 0 0 10px var(--gold), 0 0 50px rgba(14,154,167,.45); }
+
+.readout {
+  font-family: var(--font-display); font-size: 1.6rem; font-weight: 600; color: #fff;
+  min-height: 2.2rem; margin-top: 22px;
+}
+.live .readout, .live + .readout { color: var(--gold); }
+
+.action { margin-top: 10px; }
+.drawBtn {
+  padding: 13px 34px;
+  background: var(--grad); color: #fff;
+  border: none; border-radius: var(--r-full);
+  font-size: 1rem; font-weight: 700; cursor: pointer;
+  box-shadow: 0 10px 26px -10px rgba(37,99,235,.8);
+  transition: transform var(--t-fast), box-shadow var(--t-fast);
+}
+.drawBtn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: var(--shadow); }
+.drawBtn:active:not(:disabled) { transform: translateY(-1px); box-shadow: var(--shadow); }
+.drawBtn:disabled { opacity: .6; cursor: not-allowed; }
+
+.note { font-size: .86rem; color: rgba(244,239,226,.8); margin-top: 6px; }
+
+/* Confirm / withdraw / manual */
+.btnRow { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.decide .note { margin-bottom: 12px; font-size: .95rem; color: #fff; }
+.ghostBtn {
+  padding: 12px 22px; background: transparent; color: #eaf0f5;
+  border: 1.5px solid rgba(244,239,226,.5); border-radius: var(--r-full);
+  font-size: .95rem; font-weight: 600;
+  transition: border-color var(--t-fast), background var(--t-fast);
+}
+.ghostBtn:hover:not(:disabled) { border-color: var(--gold); background: rgba(14,154,167,.12); }
+.ghostBtn:disabled { opacity: .5; cursor: not-allowed; }
+
+.pickList { display: flex; flex-direction: column; gap: 8px; }
+.pickItem {
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+  padding: 12px 14px; background: var(--surface); color: var(--text);
+  border: 1px solid var(--border-2); border-radius: var(--r-full);
+  font-size: .95rem; font-weight: 600; transition: all var(--t-fast);
+}
+.pickItem span:first-child { flex: 1; }
+.pickItem:hover { border-color: var(--accent); transform: translateY(-1px); box-shadow: var(--shadow); }
+.sitOut { font-family: var(--font-mono); font-size: .62rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }

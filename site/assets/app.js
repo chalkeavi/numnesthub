@@ -251,7 +251,8 @@ async function swap(url, doc, push, { fromBack = false } = {}) {
 
 function initPage({ entering = false } = {}) {
   const app = $('#app'); const page = app.dataset.page;
-  $$('.main-nav a').forEach((a) => a.classList.toggle('is-active', (page === 'hub' && a.dataset.nav === 'calculators' && location.pathname !== '/') || (page === 'calc' && a.dataset.nav === 'calculators') || (page === 'bhishi' && a.dataset.nav === 'bhishi')));
+  $$('.main-nav > a').forEach((a) => a.classList.toggle('is-active', (page === 'hub' && a.dataset.nav === 'calculators' && location.pathname !== '/') || (page === 'calc' && a.dataset.nav === 'calculators')));
+  $$('.nav-menu').forEach((m) => m.classList.toggle('is-active', (page === 'bhishi' && m.dataset.nav === 'tools') || (page === 'science' && m.dataset.nav === 'science')));
   $$('[data-calc]', app).forEach(initCalc);
   initHub(app);
   const head = $('.head-icon', app); if (head) { head.classList.add('enter'); head.style.cursor = 'pointer'; head.title = 'Tap me'; head.addEventListener('click', () => replayIcon(head)); }
@@ -318,3 +319,12 @@ document.addEventListener('click', (e) => { if (!sForm.contains(e.target)) close
 
 history.replaceState({ nn: 1 }, '', location.href);
 initPage();
+
+// Header drop-down menus: hover on desktop (CSS), tap to open on touch, Esc / outside tap to close
+const closeMenus = (except) => $$('.nav-menu.open').forEach((m) => { if (m !== except) { m.classList.remove('open'); $('.nav-top', m).setAttribute('aria-expanded', 'false'); } });
+document.addEventListener('click', (e) => {
+  const top = e.target.closest('.nav-top');
+  if (top) { const m = top.closest('.nav-menu'); const open = !m.classList.contains('open'); closeMenus(m); m.classList.toggle('open', open); top.setAttribute('aria-expanded', String(open)); return; }
+  if (!e.target.closest('.nav-menu')) closeMenus();
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenus(); });

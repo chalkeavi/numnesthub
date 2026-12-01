@@ -29,3 +29,12 @@ export const GroupIcon = () => (
 export const SearchIcon = () => (
   <svg {...ico}><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
 )
+export const WrenchIcon = () => (
+  <svg {...ico}><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z" /></svg>
+)
+export const AtomIcon = () => (
+  <svg {...ico}><circle cx="12" cy="12" r="1.6" /><ellipse cx="12" cy="12" rx="9.5" ry="3.8" /><ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(60 12 12)" /><ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(120 12 12)" /></svg>
+)
+export const ChevIcon = () => (
+  <svg {...ico} className="ico chev"><path d="M6 9l6 6 6-6" /></svg>
+)

@@ -390,3 +390,35 @@ tbody tr:hover { background: #f6fbfc; }
   .cat-badge { width: 34px; height: 34px; border-radius: 11px; }
 }
 .cat-group .tile-cat { display: none; }
+
+/* ── Header drop-down menus (Tools, Science) ── */
+.nav-menu { position: relative; }
+.nav-top { display: flex; align-items: center; gap: 7px; padding: 8px 12px; border: 0; border-radius: 999px; background: none; color: var(--ink-2); font: inherit; font-weight: 600; font-size: .95rem; cursor: pointer; transition: background .2s, color .2s; }
+.nav-top .ico { width: 18px; height: 18px; }
+.nav-top .chev { width: 14px; height: 14px; margin-left: -2px; transition: transform .2s; }
+.nav-menu:hover .nav-top, .nav-menu.open .nav-top, .nav-menu.is-active .nav-top { background: var(--card); color: var(--accent); box-shadow: var(--shadow); }
+.nav-menu.open .chev { transform: rotate(180deg); }
+.nav-drop { position: absolute; top: 100%; left: 0; z-index: 60; min-width: 270px; margin-top: 6px; padding: 6px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow-lg, var(--shadow)); display: none; }
+.nav-drop::before { content: ''; position: absolute; left: 0; right: 0; top: -10px; height: 10px; } /* hover bridge */
+@media (hover: hover) { .nav-menu:hover .nav-drop { display: block; } }
+.nav-menu.open .nav-drop, .nav-menu:focus-within .nav-drop { display: block; animation: drop-in .15s ease-out; }
+@keyframes drop-in { from { opacity: 0; transform: translateY(-4px); } }
+.main-nav .nav-drop a { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 10px; color: var(--ink); box-shadow: none; background: none; }
+.main-nav .nav-drop a:hover { background: var(--bg, #f3f6f9); color: var(--accent); box-shadow: none; }
+.main-nav .nav-drop a .ico { width: 20px; height: 20px; margin-top: 2px; color: var(--accent); flex: none; }
+.nav-drop strong { display: block; font-size: .92rem; }
+.nav-drop small { display: block; font-weight: 500; font-size: .78rem; color: var(--ink-3); }
+@media (max-width: 720px) {
+  .nav-top { padding: 7px 10px; gap: 5px; }
+  .nav-top .ico:not(.chev) { width: 16px; height: 16px; }
+  .nav-top span { font-size: .88rem; }
+  .nav-drop { left: auto; right: 0; min-width: 0; width: min(250px, calc(100vw - 24px)); }
+}
+@media (max-width: 400px) { .nav-top .ico:not(.chev) { display: none; } }
+
+/* ── Coming-soon page ── */
+.soon { max-width: 640px; margin: 28px auto 40px; padding: 40px 32px; text-align: center; }
+.soon .soon-ico { display: block; width: 64px; height: 64px; color: var(--accent); margin: 0 auto 8px; }
+.soon-kicker { margin: 0 0 6px; font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.soon h1 { margin: 0 0 10px; }
+.soon-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }

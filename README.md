@@ -15,8 +15,8 @@ npm run dev     # opens http://localhost:5173/ – NumNestHub home, with Bhishi 
 One dev server runs the whole site: the calculators as static pages, and Bhishi (in the menu) with live reload.
 After editing `site/assets/calcs.js`, run `npm run build` to regenerate the pages.
 
-## Deploy (Cloudflare Pages, free)
-Step-by-step guide: [DEPLOY.md](DEPLOY.md). In short: build command `npm ci && npm run build`, output directory `site`, plus the Supabase and Brevo settings listed there.
+## Deploy (Cloudflare Worker, free)
+Step-by-step guide: [DEPLOY.md](DEPLOY.md). In short: Cloudflare builds with `npm run build` and deploys with `npx wrangler deploy` (config in `wrangler.jsonc`), plus the Supabase and Brevo settings listed there.
 
 ## Bhishi
 - Bhishi is one section of NumNestHub, in the same project: its React source is `src/bhishi/`, built into `site/bhishi/` by `npm run build`. Don't edit `site/bhishi/` by hand, and `scripts/build.mjs` deliberately leaves it alone.

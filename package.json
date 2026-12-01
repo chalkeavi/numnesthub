@@ -10,7 +10,8 @@
     "build:pages": "node scripts/build.mjs",
     "build:bhishi": "VITE_EMAIL_ENDPOINT=/api/send-email vite build",
     "lint": "eslint src --report-unused-disable-directives --max-warnings 0",
-    "preview": "npm run build && wrangler pages dev site --port 8788"
+    "preview": "npm run build && wrangler dev --port 8788",
+    "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.46.1",

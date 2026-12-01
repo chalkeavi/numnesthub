@@ -5,7 +5,7 @@ A modern, zero-friction **Bhishi / Chit Fund** management web app built with **R
 ---
 
 ## 🏠 Where this runs
-This app is served at **numnesthub.com/bhishi/** inside the NumNestHub site. Its source lives in this `bhishi/` folder of the numnesthub repo, and `npm run build:hub` builds it into `../site/bhishi/`. Locally, `npm run dev` serves it at `http://localhost:5173/bhishi/`.
+This app is served at **numnesthub.com/bhishi/** inside the NumNestHub site. It is part of the single NumNestHub project: source in `src/bhishi/`, database in `supabase/`, and `npm run build` builds it into `site/bhishi/`. Locally, `npm run dev` serves it at `http://localhost:5173/bhishi/`.
 
 ## ✨ Features
 - **Two doors on the home page**: *Create a new Bhishi* or *Log in to an existing Bhishi*.
@@ -59,7 +59,7 @@ npm run dev
 
 Real emails need Supabase, because the server looks up members and admins in the database. Without Supabase, every email goes to the local test outbox.
 
-**Locally:** put these in `.dev.vars`: `BREVO_API_KEY=`, `SENDER_EMAIL=`, `SENDER_NAME=`, `SUPABASE_URL=`, `SUPABASE_SERVICE_ROLE_KEY=`, `APP_URL=http://localhost:5173/bhishi`. Then `npm run dev` sends real emails through the same function the live site uses. (`npm run dev:email` runs the full Cloudflare runtime on port 8788 if you want to test exactly as deployed.)
+**Locally:** put these in `.dev.vars`: `BREVO_API_KEY=`, `SENDER_EMAIL=`, `SENDER_NAME=`, `SUPABASE_URL=`, `SUPABASE_SERVICE_ROLE_KEY=`, `APP_URL=http://localhost:5173/bhishi`. Then `npm run dev` sends real emails through the same function the live site uses. (`npm run preview` builds and runs the full Cloudflare runtime on port 8788, to test exactly as deployed.)
 
 **On Cloudflare:**
 

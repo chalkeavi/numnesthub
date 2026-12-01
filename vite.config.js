@@ -2,7 +2,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { resolve, join, extname } from 'path'
 import { existsSync, readFileSync, statSync } from 'fs'
-import { onRequestPost } from '../functions/api/send-email.js'
+import { onRequestPost } from './functions/api/send-email.js'
 
 // Read KEY=VALUE lines from .dev.vars (the same file `wrangler pages dev` uses)
 function loadDevVars() {
@@ -39,12 +39,12 @@ function localEmailApi(env) {
   }
 }
 
-// `npm run dev`: serve the whole NumNestHub site from ../site, so the dev server
+// `npm run dev`: serve the whole NumNestHub site from site/, so the dev server
 // opens on the NumNestHub home page and Bhishi (/bhishi/, live-reloading) is one
 // of its sections, exactly as on numnesthub.com.
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'application/javascript', '.svg': 'image/svg+xml', '.xml': 'application/xml', '.txt': 'text/plain', '.json': 'application/json' }
 function hubSite() {
-  const hub = resolve(__dirname, '../site')
+  const hub = resolve(__dirname, 'site')
   return {
     name: 'hub-site',
     configureServer(server) {
@@ -70,17 +70,21 @@ export default defineConfig(({ command }) => {
   if (emailOn) process.env.VITE_EMAIL_ENDPOINT ||= '/api/send-email'
 
   return {
-    // Served from numnesthub.com/bhishi/ (override with BHISHI_BASE=/ to run standalone)
-    base: process.env.BHISHI_BASE || '/bhishi/',
+    // One project: the calculators are static pages in site/, and the Bhishi
+    // section is a React app in src/bhishi/, built into site/bhishi/.
+    root: resolve(__dirname, 'src/bhishi'),
+    envDir: __dirname,           // .env at the repo root
+    base: '/bhishi/',            // served at numnesthub.com/bhishi/
     server: { open: '/' }, // open on the NumNestHub home page
     plugins: [react(), hubSite(), ...(emailOn ? [localEmailApi(devVars)] : [])],
     resolve: {
       alias: {
-        '@': resolve(__dirname, 'src'),
+        '@': resolve(__dirname, 'src/bhishi'),
       },
     },
     build: {
-      outDir: 'dist',
+      outDir: resolve(__dirname, 'site/bhishi'),
+      emptyOutDir: true,
       sourcemap: false,
       rollupOptions: {
         output: {

@@ -33,7 +33,7 @@ Allow about an hour the first time. Steps 1 to 3 are one-time setup.
 ## 2. Supabase (the database and logins)
 
 1. Create a project at [supabase.com](https://supabase.com). Choose region **Mumbai (ap-south-1)** and save the database password somewhere safe.
-2. **SQL Editor → New query**: paste all of `supabase/migrations/001_initial.sql` and click **Run**. It should finish with "Success. No rows returned".
+2. **SQL Editor → New query**: paste all of `supabase/migrations/001_initial.sql` and click **Run**, then do the same with `002_member_editing.sql`. Each should finish with "Success. No rows returned". (Already done for the numnesthub project.)
 3. **Authentication → Sign In / Providers**:
    - **Email**: enabled. Set the email OTP length to **6** and expiry to **600** seconds.
    - **Allow anonymous sign-ins**: on. This is what Bhishi-code login uses.

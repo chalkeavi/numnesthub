@@ -23,3 +23,24 @@
   background: var(--gold-lt); color: var(--gold-dark);
 }
 
+
+/* Admin: add / edit members */
+.adminBar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  margin: -4px 0 12px; padding: 10px 12px; border-radius: var(--r-md, 10px);
+  background: var(--surface-2); border: 1px dashed var(--border);
+}
+.adminBar p { margin: 0; }
+.addBtn, .editBtn {
+  font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer;
+  border-radius: 999px; border: 1px solid var(--border-2); background: var(--surface, #fff); color: var(--accent);
+  padding: 6px 14px; white-space: nowrap;
+}
+.addBtn:hover, .editBtn:hover { border-color: var(--accent); }
+.editBtn { padding: 4px 12px; font-size: .75rem; }
+.adminCheck {
+  display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+  font-size: .82rem; font-weight: 600; color: var(--text-2); margin: 4px 0 18px;
+}
+.adminCheck input { accent-color: var(--accent); width: 16px; height: 16px; }
+.modalActions { display: flex; gap: 10px; }

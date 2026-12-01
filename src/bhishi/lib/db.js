@@ -174,6 +174,32 @@ const local = {
     return all[idx]
   },
 
+  // Same rules as public.add_member / update_member (002_member_editing.sql)
+  async addMember(groupId, data) {
+    const all = restore()
+    const g = all.find((x) => x.id === groupId)
+    if (!g) throw new Error('Bhishi not found')
+    if (Object.keys(g.winners || {}).length) throw new Error('This Bhishi has started, so no new members can join. You can still edit existing members.')
+    const m = { id: genId('mem'), ...cleanMember(data), token: genToken(), code: genCode() }
+    if (g.members.some((x) => x.email === m.email)) throw new Error(`${m.email} is already in this Bhishi`)
+    g.members.push(m)
+    persist(all)
+    return { group: g, member: m }
+  },
+
+  async updateMember(groupId, memberId, data) {
+    const all = restore()
+    const g = all.find((x) => x.id === groupId)
+    const i = g?.members.findIndex((x) => x.id === memberId) ?? -1
+    if (i < 0) throw new Error('Member not found')
+    const c = cleanMember(data)
+    if (g.members.some((x) => x.email === c.email && x.id !== memberId)) throw new Error(`${c.email} is already in this Bhishi`)
+    g.members[i] = { ...g.members[i], ...c, isAdmin: i === 0 || c.isAdmin }
+    if (i === 0) g.adminName = c.name
+    persist(all)
+    return { group: g, member: g.members[i] }
+  },
+
   async signOut() {},
 }
 
@@ -275,6 +301,26 @@ const remote = {
     const { error } = await supabase.rpc('record_draw', { p_group: groupId, p_member: memberId })
     if (error) fail(error)
     return this.getGroup(groupId)
+  },
+
+  // Admin only, before the first winner (checked by the database)
+  async addMember(groupId, data) {
+    const { data: id, error } = await supabase.rpc('add_member', {
+      p_group: groupId, p_name: data.name, p_email: data.email, p_phone: data.phone || '', p_is_admin: !!data.isAdmin,
+    })
+    if (error) fail(error)
+    const group = await this.getGroup(groupId)
+    return { group, member: group.members.find((m) => m.id === id) }
+  },
+
+  // Admin only, any time (checked by the database)
+  async updateMember(groupId, memberId, data) {
+    const { error } = await supabase.rpc('update_member', {
+      p_group: groupId, p_member: memberId, p_name: data.name, p_email: data.email, p_phone: data.phone || '', p_is_admin: !!data.isAdmin,
+    })
+    if (error) fail(error)
+    const group = await this.getGroup(groupId)
+    return { group, member: group.members.find((m) => m.id === memberId) }
   },
 
   async signOut() {

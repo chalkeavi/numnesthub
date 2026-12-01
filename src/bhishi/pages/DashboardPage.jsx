@@ -136,7 +136,7 @@ export function DashboardPage() {
       <div className={styles.cols}>
         <div className={styles.mainCol}>
           <DrawSection key={g.id} group={g} viewer={viewer} />
-          <MembersTable group={g} />
+          <MembersTable group={g} viewer={viewer} onChanged={() => setReload((r) => r + 1)} />
           {viewer.isAdmin && <RemindersCard group={g} />}
         </div>
 

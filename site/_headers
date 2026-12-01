@@ -1,6 +1,7 @@
 # When AdSense is approved, add its hosts to script-src, img-src, connect-src and frame-src
 # (pagead2.googlesyndication.com, googleads.g.doubleclick.net, tpc.googlesyndication.com, www.google.com).
 /*
+  Strict-Transport-Security: max-age=31536000
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY

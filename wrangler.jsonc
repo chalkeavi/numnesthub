@@ -1,13 +1,19 @@
 // Cloudflare Worker config for numnesthub.com.
 // Build command: npm run build   ·   Deploy command: npx wrangler deploy
-// Secrets and plain variables are set in the Cloudflare dashboard (never here);
-// keep_vars stops a deploy from wiping the ones set there. See DEPLOY.md.
+// Public settings live here and in .env.production (build) / .node-version.
+// Secrets (BREVO_API_KEY, SUPABASE_SERVICE_ROLE_KEY) and SENDER_EMAIL are set in the
+// Cloudflare dashboard, never in git; keep_vars stops a deploy from wiping them.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "numnesthub",
   "main": "worker/index.js",
   "compatibility_date": "2026-11-01",
   "keep_vars": true,
+  "vars": {
+    "SUPABASE_URL": "https://tcvrewykghwrkdfdpxtn.supabase.co",
+    "APP_URL": "https://numnesthub.com/bhishi",
+    "SENDER_NAME": "NumNestHub"
+  },
   "assets": {
     "directory": "./site",
     "binding": "ASSETS",

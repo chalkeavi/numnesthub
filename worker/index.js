@@ -19,10 +19,13 @@ export default {
 
     const handler = API[url.pathname]
     if (handler) {
-      if (request.method !== 'POST') {
-        return new Response(JSON.stringify({ error: 'Method not allowed' }), { status: 405, headers: { Allow: 'POST', 'Content-Type': 'application/json' } })
-      }
-      return handler({ request, env, ctx })
+      const json = (body, status) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } })
+      if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405)
+      // Our requests are tiny JSON; refuse anything large before reading it
+      if (Number(request.headers.get('Content-Length') || 0) > 4096) return json({ error: 'Request too large' }, 413)
+      const body = await request.text()
+      if (body.length > 4096) return json({ error: 'Request too large' }, 413)
+      return handler({ request: new Request(request, { body }), env, ctx })
     }
 
     // Every Bhishi group page loads the single-page app

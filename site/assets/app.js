@@ -57,10 +57,15 @@ function initCalc(root) {
   function addRow(row = ['', 3, 'A'], animate = false) {
     const wrap = $('[data-rows]', root); if (!wrap) return;
     const el = document.createElement('div'); el.className = 'row' + (animate ? ' enter' : '');
-    el.innerHTML = `<input type="text" aria-label="Course name" placeholder="Course" value="${esc(row[0])}"><input type="number" inputmode="decimal" aria-label="Credits" min="0" step="0.5" value="${row[1]}"><select aria-label="Grade">${gradeOpts.map((g) => `<option${g === row[2] ? ' selected' : ''}>${g}</option>`).join('')}</select><button type="button" class="rm" aria-label="Remove course">×</button>`;
+    el.innerHTML = `<input type="text" aria-label="Course name" placeholder="Course"><input type="number" inputmode="decimal" aria-label="Credits" min="0" step="0.5"><select aria-label="Grade">${gradeOpts.map((g) => `<option>${esc(g)}</option>`).join('')}</select><button type="button" class="rm" aria-label="Remove course">×</button>`;
+    // Values from a share link are untrusted: set them as properties, never as HTML
+    const [name, credits, grade] = $$('input,select', el);
+    name.value = String(row[0] ?? '').slice(0, 80);
+    credits.value = String(Math.max(0, Number(row[1]) || 0));
+    if (gradeOpts.includes(row[2])) grade.value = row[2];
     wrap.append(el);
   }
-  function setRows(rows) { const w = $('[data-rows]', root); if (!w) return; w.innerHTML = ''; rows.forEach((r) => addRow(r)); }
+  function setRows(rows) { const w = $('[data-rows]', root); if (!w) return; w.innerHTML = ''; (Array.isArray(rows) ? rows : []).slice(0, 30).forEach((r) => addRow(Array.isArray(r) ? r : [])); }
 
   function setValue(f, val) {
     if (f.type === 'rows') return setRows(val);

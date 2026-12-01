@@ -14,7 +14,7 @@ export const isEmail = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(s).trim()
 const genOtp = () => String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, '0')
 
 // Same answer whether or not the email is in a Bhishi, so nobody can test addresses
-export const codeSentMessage = (email) => `If ${email} is in a Bhishi, a 6-digit code is on its way.`
+export const codeSentMessage = (email) => `If ${email} is in a Bhishi, a login code is on its way.`
 
 /**
  * Ask for a code for `email`. `anyEmail` is for group creators, who are not in a Bhishi yet.

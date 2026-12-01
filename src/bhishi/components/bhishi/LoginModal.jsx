@@ -73,8 +73,8 @@ export function LoginModal({ open, onClose }) {
   const titles = {
     choose: ['Open your Bhishi', 'Use your personal Bhishi code, or log in with your email.'],
     code:   ['Enter your Bhishi code', 'It is in your invite email, e.g. K7MQ-3XPA.'],
-    email:  ['Log in with email', "We'll email you a 6-digit one-time code."],
-    otp:    ['Check your inbox', `Enter the 6-digit code sent to ${email}.`],
+    email:  ['Log in with email', "We'll email you a one-time code."],
+    otp:    ['Check your inbox', `Enter the code sent to ${email}.`],
     pick:   ['Your Bhishis', `${groups.length} groups use ${email}. Pick one.`],
   }
 
@@ -128,7 +128,7 @@ export function LoginModal({ open, onClose }) {
         <form onSubmit={handleVerify}>
           <div className="form-group">
             <input
-              className={`form-input ${styles.codeInput}`} inputMode="numeric" maxLength={6} placeholder="000000"
+              className={`form-input ${styles.codeInput}`} inputMode="numeric" maxLength={10} placeholder="Code from your email"
               value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))} autoFocus
             />
           </div>

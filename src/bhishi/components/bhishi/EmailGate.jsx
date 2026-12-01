@@ -59,8 +59,8 @@ export function EmailGate({ group, greetName, onDone }) {
       <h1>{greetName ? `Hi ${greetName.split(' ')[0]}` : group.name}</h1>
       <p className="text-sm text-muted">
         {step === 'email'
-          ? `To open ${greetName ? `“${group.name}”` : 'this Bhishi'}, enter the email your admin added. We’ll send you a 6-digit code.`
-          : `Enter the 6-digit code we sent to ${email}.`}
+          ? `To open ${greetName ? `“${group.name}”` : 'this Bhishi'}, enter the email your admin added. We’ll send you a login code.`
+          : `Enter the code we sent to ${email}.`}
       </p>
 
       {step === 'email' ? (
@@ -75,7 +75,7 @@ export function EmailGate({ group, greetName, onDone }) {
       ) : (
         <form onSubmit={verify} className={styles.form}>
           <input
-            className={`form-input ${styles.code}`} inputMode="numeric" maxLength={6} placeholder="000000" autoFocus
+            className={`form-input ${styles.code}`} inputMode="numeric" maxLength={10} placeholder="Code from your email" autoFocus
             value={otp} onChange={(e) => { setOtp(e.target.value.replace(/\D/g, '')); setError('') }}
           />
           {error && <p className={styles.error}>{error}</p>}

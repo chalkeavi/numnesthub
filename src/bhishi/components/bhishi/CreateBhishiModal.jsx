@@ -91,7 +91,7 @@ export function CreateBhishiModal({ open, onClose }) {
       try {
         await requestOtp(creatorEmail, { anyEmail: true })
         setOtp(''); setVerifying(true)
-        toast(`We sent a 6-digit code to ${creatorEmail}`, 'success')
+        toast(`We sent a login code to ${creatorEmail}`, 'success')
       } catch (err) {
         toast(err.message, 'error')
       } finally {
@@ -317,9 +317,9 @@ export function CreateBhishiModal({ open, onClose }) {
 
           {verifying ? (
             <form onSubmit={handleVerify} className="form-group" style={{ marginTop: 16 }}>
-              <label className="form-label">Enter the 6-digit code we sent to {creatorEmail}</label>
+              <label className="form-label">Enter the code we sent to {creatorEmail}</label>
               <input
-                className="form-input" inputMode="numeric" maxLength={6} placeholder="000000" autoFocus
+                className="form-input" inputMode="numeric" maxLength={10} placeholder="Code from your email" autoFocus
                 value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
                 style={{ letterSpacing: '.3em', textAlign: 'center', fontWeight: 700 }}
               />

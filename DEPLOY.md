@@ -57,23 +57,15 @@ numnesthub.com runs as one Cloudflare **Worker** with static assets (`wrangler.j
    - Build command: `npm run build`
    - Deploy command: `npx wrangler deploy`
    - Root directory: `/`
-3. **Settings → Build → Variables and secrets** (used while building; the `VITE_` values end up in the browser, which is fine for these):
-
-   | Name | Value |
-   |---|---|
-   | `NODE_VERSION` | `22` |
-   | `VITE_SUPABASE_URL` | Supabase Project URL |
-   | `VITE_SUPABASE_ANON_KEY` | Supabase publishable / anon key |
-   | `VITE_APP_URL` | `https://numnesthub.com` |
-
-4. **Settings → Variables and Secrets** (used by the running site):
+3. **Public settings are in the repo**, so the Build variables section stays empty:
+   - `.node-version` → Node 22
+   - `.env.production` → `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (publishable, meant for browsers), `VITE_APP_URL`
+   - `wrangler.jsonc` `vars` → `SUPABASE_URL`, `APP_URL`, `SENDER_NAME`
+4. **Settings → Variables and Secrets** (running site), only these three:
 
    | Name | Value | Type |
    |---|---|---|
-   | `SUPABASE_URL` | Supabase Project URL | Text |
-   | `APP_URL` | `https://numnesthub.com/bhishi` | Text |
    | `SENDER_EMAIL` | your verified Brevo sender | Text |
-   | `SENDER_NAME` | `NumNestHub` | Text |
    | `BREVO_API_KEY` | from Brevo step 3 | **Secret** |
    | `SUPABASE_SERVICE_ROLE_KEY` | Supabase secret / service_role key | **Secret** |
 

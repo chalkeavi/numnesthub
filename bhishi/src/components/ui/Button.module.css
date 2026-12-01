@@ -1,0 +1,74 @@
+/* src/components/ui/Button.module.css */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+  border-radius: var(--r-full);
+  font-family: var(--font);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--t-base);
+  white-space: nowrap;
+  position: relative;
+}
+.btn:disabled { opacity: .55; cursor: not-allowed; transform: none !important; }
+
+/* Variants */
+.primary {
+  background: var(--grad);
+  color: #fff;
+  box-shadow: 0 6px 18px -8px rgba(37, 99, 235, .6);
+}
+.primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 10px 22px -8px rgba(37, 99, 235, .65); }
+.primary:active:not(:disabled) { transform: scale(.97); }
+
+.secondary {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.secondary:hover:not(:disabled) { border-color: #0e9aa7; color: var(--accent); }
+
+.ghost {
+  background: transparent;
+  color: var(--muted);
+  border: 1.5px solid transparent;
+}
+.ghost:hover:not(:disabled) { background: var(--bg); color: var(--text); }
+
+.danger {
+  background: var(--danger-lt);
+  color: var(--danger);
+  border: 1.5px solid transparent;
+}
+.danger:hover:not(:disabled) { background: var(--danger); color: white; }
+
+.success-outline {
+  background: var(--success-lt);
+  color: var(--success-dark);
+  border: 1px solid var(--success);
+}
+.success-outline:hover:not(:disabled) { background: var(--success); color: white; }
+
+/* Sizes */
+.sm  { font-size: .78rem; padding: 7px 14px; border-radius: var(--r-sm); }
+.md  { font-size: .92rem; padding: 11px 22px; }
+.lg  { font-size: 1rem;   padding: 14px 32px; border-radius: var(--r-lg); }
+.xl  { font-size: 1.05rem; padding: 16px 36px; border-radius: var(--r-lg); }
+
+/* Full width */
+.full { width: 100%; }
+
+/* Loading spinner */
+.spinner {
+  width: 15px; height: 15px;
+  border: 2px solid rgba(255,255,255,.4);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin .65s linear infinite;
+  flex-shrink: 0;
+}
+@keyframes spin { to { } }
+

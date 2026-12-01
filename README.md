@@ -14,13 +14,11 @@ cd site && python3 -m http.server 4173   # open http://localhost:4173
 ```
 
 ## Deploy (Cloudflare Pages, free)
-Create a Pages project from this repo with **no build command** and **output directory `site`**, then add the custom domain `numnesthub.com`.
+Step-by-step guide: [DEPLOY.md](DEPLOY.md). In short: build command `cd bhishi && npm ci && npm run build:hub`, output directory `site`, plus the Supabase and Brevo settings listed there.
 
 ## Bhishi
-`site/bhishi/` is the **built** Bhishi app. Its source lives in the separate `BhishiPay` project (React + Vite).
-To update it, run `npm run build:hub` inside `BhishiPay/`; that rebuilds straight into `site/bhishi/`. Don't edit the files here by hand, and `scripts/build.mjs` deliberately leaves this folder alone.
-
+- Source: `bhishi/` (React + Vite). `npm run build:hub` there rebuilds `site/bhishi/`. Don't edit `site/bhishi/` by hand, and `scripts/build.mjs` deliberately leaves it alone.
+- Database: `bhishi/supabase/migrations/`. Security model: `bhishi/README.md`.
 - Group pages (`/bhishi/dashboard/<id>`) are served by the rewrite in `site/_redirects`.
-- Emails (invites, login codes, reminders, winners) go through the Pages Function `functions/api/send-email.js` using Brevo's free tier. In Cloudflare Pages → Settings → Variables and Secrets add `BREVO_API_KEY` (secret), `SENDER_EMAIL`, `SENDER_NAME`.
-- Run everything locally, including emails: put those three values in a `.dev.vars` file here (gitignored), then `npx wrangler pages dev site`.
-- Data is still kept in each browser until Supabase is connected.
+- Emails: `functions/api/send-email.js` (invites, reminders, winners via Brevo). Login codes are sent by Supabase Auth.
+- Without Supabase settings, Bhishi runs in demo mode (data in the browser, emails in a local test outbox).

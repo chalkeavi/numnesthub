@@ -1,0 +1,75 @@
+/* ─────────────────────────────────────────────────────
+   BhishiPay Design System – CSS Variables
+   Same theme as the NumNestHub calculators (site/assets/style.css):
+   calm cool-gray, white cards, ocean-teal → blue gradient, Plus Jakarta Sans.
+───────────────────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
+
+:root {
+  /* Surfaces (hub: --bg, --bg-2, --card, --line, --line-2) */
+  --bg:          #f3f6f9;
+  --bg-hover:    #eaf0f5;
+  --surface:     #ffffff;
+  --surface-2:   #f6f9fb;
+  --border:      #dde5ec;
+  --border-2:    #c9d5df;
+
+  /* Accent (hub: --accent, --teal, --blue, --grad) */
+  --accent:      #0b7f9c;
+  --accent-dark: #096a83;
+  --accent-deep: #0f2233;
+  --accent-lt:   #e3f4f7;
+  --accent-2:    #2b6fd6;
+  --grad:        linear-gradient(135deg, #0ea5b7 0%, #2563eb 100%);
+
+  /* Highlight for money and winners: the hub's teal */
+  --gold:        #0e9aa7;
+  --gold-lt:     #e3f4f7;
+  --gold-dark:   #0b6f7c;
+
+  /* Semantic */
+  --success:     #149a7b;
+  --success-lt:  #ddf3ec;
+  --success-dark:#0e6e58;
+  --warn:        #c27a0e;
+  --warn-lt:     #fbefd6;
+  --warn-dark:   #7a4f0a;
+  --danger:      #cc4b3c;
+  --danger-lt:   #fbe6e3;
+
+  /* Text (hub: --ink, --ink-2, --ink-3) */
+  --text:        #0f2233;
+  --text-2:      #44586b;
+  --muted:       #6f8293;
+  --muted-2:     #9aabba;
+
+  /* Radius (hub: --r 16, --r-sm 10, pills) */
+  --r-sm:  10px;
+  --r-md:  12px;
+  --r-lg:  16px;
+  --r-xl:  20px;
+  --r-full: 9999px;
+
+  /* Soft shadows (hub: --shadow, --shadow-lg) */
+  --shadow-sm: 0 1px 2px rgba(15,34,51,.04);
+  --shadow:    0 1px 2px rgba(15,34,51,.04), 0 8px 24px -12px rgba(15,34,51,.12);
+  --shadow-lg: 0 2px 4px rgba(15,34,51,.05), 0 22px 48px -20px rgba(15,34,51,.22);
+  --shadow-xl: 0 2px 4px rgba(15,34,51,.06), 0 30px 60px -24px rgba(15,34,51,.35);
+
+  /* Typography */
+  --font:         'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono:    'JetBrains Mono', ui-monospace, monospace;
+
+  /* Transitions */
+  --t-fast:  .12s ease;
+  --t-base:  .2s ease;
+  --t-slow:  .35s ease;
+  --ease:    cubic-bezier(.2, .8, .2, 1);
+
+  /* Z-index scale */
+  --z-nav:     100;
+  --z-modal:   200;
+  --z-winner:  300;
+  --z-toast:   400;
+}

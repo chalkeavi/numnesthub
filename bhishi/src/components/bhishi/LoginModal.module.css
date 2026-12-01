@@ -1,0 +1,51 @@
+/* src/components/bhishi/LoginModal.module.css */
+.choices { display: grid; gap: 12px; }
+.choice {
+  display: flex; flex-direction: column; gap: 4px; text-align: left;
+  padding: 18px 20px; background: var(--surface);
+  border: 1px solid var(--border-2); border-radius: var(--r-md);
+  transition: transform var(--t-fast), box-shadow var(--t-fast), border-color var(--t-fast);
+}
+.choice:hover { border-color: var(--accent); transform: translateY(-1px); box-shadow: var(--shadow); }
+.choiceKicker { font-family: var(--font-mono); font-size: .68rem; text-transform: uppercase; letter-spacing: .1em; color: var(--accent); }
+.choiceTitle  { font-family: var(--font-display); font-size: 1.15rem; font-weight: 600; color: var(--text); }
+.choiceText   { font-size: .84rem; color: var(--muted); }
+
+.codeInput {
+  font-family: var(--font-mono); font-size: 1.4rem !important; font-weight: 700;
+  letter-spacing: .25em; text-align: center; text-transform: uppercase;
+}
+.back {
+  display: block; margin: 14px auto 0; background: none; border: none;
+  font-size: .82rem; color: var(--muted); text-decoration: underline; text-underline-offset: 3px;
+}
+.back:hover { color: var(--accent); }
+
+.groupList { display: flex; flex-direction: column; gap: 10px; }
+.groupItem {
+  display: flex; align-items: center; gap: 14px; width: 100%;
+  padding: 14px 16px; text-align: left;
+  background: var(--surface); border: 1px solid var(--border-2);
+  border-radius: var(--r-md); transition: all var(--t-fast);
+}
+.groupItem:hover { border-color: var(--accent); transform: translateY(-1px); box-shadow: var(--shadow); }
+.groupInfo { flex: 1; min-width: 0; }
+.groupName {
+  font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; color: var(--text);
+  display: flex; align-items: center; gap: 8px;
+}
+.adminTag {
+  font-family: var(--font-mono); font-size: .62rem; font-weight: 700; padding: 2px 7px;
+  text-transform: uppercase; letter-spacing: .08em;
+  background: var(--gold-lt); color: var(--gold-dark); border-radius: var(--r-sm);
+}
+.groupMeta { font-size: .8rem; color: var(--muted); margin-top: 2px; }
+.active, .inactive {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: .74rem; font-weight: 600; white-space: nowrap;
+}
+.active::before, .inactive::before { content: ''; width: 8px; height: 8px; border-radius: 50%; }
+.active { color: var(--success); }
+.active::before { background: var(--success); box-shadow: 0 0 0 3px var(--success-lt); }
+.inactive { color: var(--muted); }
+.inactive::before { background: var(--muted-2); }

@@ -1,0 +1,25 @@
+/* src/components/bhishi/MembersTable.module.css */
+.tableWrap { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; }
+.table th {
+  text-align: left; font-size: .74rem; font-weight: 600;
+  color: var(--muted); text-transform: uppercase; letter-spacing: .5px;
+  padding: 8px 12px; border-bottom: 1px solid var(--border-2);
+}
+.table td {
+  padding: 12px; font-size: .88rem;
+  border-bottom: 1px dashed var(--border);
+  vertical-align: middle;
+}
+.table tr:last-child td { border-bottom: none; }
+.table tr:hover td { background: var(--surface-2); }
+
+.nameCell { display: flex; align-items: center; gap: 10px; }
+.memberName { font-weight: 600; }
+.adminPill {
+  margin-left: 7px; font-family: var(--font-mono); font-size: .6rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .08em;
+  padding: 1px 6px; border-radius: var(--r-sm);
+  background: var(--gold-lt); color: var(--gold-dark);
+}
+

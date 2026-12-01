@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import { resolve } from 'path'
-import { existsSync, readFileSync } from 'fs'
+import { resolve, join, extname } from 'path'
+import { existsSync, readFileSync, statSync } from 'fs'
 import { onRequestPost } from '../functions/api/send-email.js'
 
 // Read KEY=VALUE lines from .dev.vars (the same file `wrangler pages dev` uses)
@@ -39,19 +39,23 @@ function localEmailApi(env) {
   }
 }
 
-// `npm run dev`: serve the hub's shared files (/assets/style.css, /favicon.svg)
-// from ../numnesthub/site so Bhishi looks the same as on numnesthub.com.
-function hubAssets() {
+// `npm run dev`: serve the whole NumNestHub site from ../site, so the dev server
+// opens on the NumNestHub home page and Bhishi (/bhishi/, live-reloading) is one
+// of its sections, exactly as on numnesthub.com.
+const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'application/javascript', '.svg': 'image/svg+xml', '.xml': 'application/xml', '.txt': 'text/plain', '.json': 'application/json' }
+function hubSite() {
   const hub = resolve(__dirname, '../site')
   return {
-    name: 'hub-assets',
+    name: 'hub-site',
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
-        const path = (req.url || '').split('?')[0]
-        if (!(path.startsWith('/assets/') || path === '/favicon.svg')) return next()
-        const file = resolve(hub, '.' + path)
-        if (!file.startsWith(hub + '/') || !existsSync(file)) return next()
-        res.setHeader('Content-Type', path.endsWith('.css') ? 'text/css' : path.endsWith('.svg') ? 'image/svg+xml' : 'application/javascript')
+        const path = decodeURIComponent((req.url || '').split('?')[0])
+        if (path.startsWith('/bhishi') || path.startsWith('/api/') || path.startsWith('/@')) return next()
+        let file = resolve(hub, '.' + path)
+        if (file !== hub && !file.startsWith(hub + '/')) return next()
+        if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html')
+        if (!existsSync(file)) return next()
+        res.setHeader('Content-Type', TYPES[extname(file)] || 'application/octet-stream')
         res.end(readFileSync(file))
       })
     },
@@ -60,14 +64,16 @@ function hubAssets() {
 
 export default defineConfig(({ command }) => {
   const devVars = loadDevVars()
-  const emailOn = command === 'serve' && !!devVars.BREVO_API_KEY
+  // Real emails need both Brevo and Supabase (the server checks admins in the database)
+  const emailOn = command === 'serve' && !!devVars.BREVO_API_KEY && !!devVars.SUPABASE_URL
   // Vite exposes VITE_* variables from process.env to the app
   if (emailOn) process.env.VITE_EMAIL_ENDPOINT ||= '/api/send-email'
 
   return {
     // Served from numnesthub.com/bhishi/ (override with BHISHI_BASE=/ to run standalone)
     base: process.env.BHISHI_BASE || '/bhishi/',
-    plugins: [react(), hubAssets(), ...(emailOn ? [localEmailApi(devVars)] : [])],
+    server: { open: '/' }, // open on the NumNestHub home page
+    plugins: [react(), hubSite(), ...(emailOn ? [localEmailApi(devVars)] : [])],
     resolve: {
       alias: {
         '@': resolve(__dirname, 'src'),

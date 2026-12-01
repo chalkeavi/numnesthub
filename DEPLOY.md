@@ -102,7 +102,8 @@ In **Pages → Deployments**, open any earlier deployment and choose **Rollback 
 ## Day-to-day changes
 
 - **Calculators**: edit `site/assets/calcs.js`, run `node scripts/build.mjs`, commit, then merge to `main`.
-- **Bhishi**: edit in `bhishi/`. For local work run `cd bhishi && npm install && npm run dev` (http://localhost:5173/bhishi/). Without a `bhishi/.env` it runs in demo mode. Commit the source. The Cloudflare build rebuilds `site/bhishi/`.
+- **Run the whole site locally**: `npm run setup` once, then `npm run dev` at the repo root. It opens the NumNestHub home page, and Bhishi is in the menu. Without `bhishi/.env` Supabase settings, Bhishi runs in demo mode.
+- **Bhishi**: edit its source in `bhishi/` and commit. The Cloudflare build rebuilds `site/bhishi/`.
 - **Database changes**: add a new numbered file in `bhishi/supabase/migrations/` and run it in the Supabase SQL Editor. Never edit `001` once it has run.
 
 ## Before turning on AdSense

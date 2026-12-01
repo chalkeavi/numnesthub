@@ -4,7 +4,9 @@
   "type": "module",
   "description": "NumNestHub: free calculators and the Bhishi group manager (numnesthub.com)",
   "scripts": {
-    "build": "node scripts/build.mjs",
+    "setup": "npm --prefix bhishi ci",
+    "dev": "npm --prefix bhishi run dev",
+    "build": "node scripts/build.mjs && npm --prefix bhishi run build:hub",
     "serve": "npx --yes serve site -l 4173"
   }
 }

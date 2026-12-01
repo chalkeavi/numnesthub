@@ -125,7 +125,7 @@ revoke insert, update, delete on public.groups, public.members, public.draws, pu
 
 -- The signed-in user's member row in a group (by verified email, or by a redeemed Bhishi code)
 create or replace function public.my_member_id(p_group uuid)
-returns uuid language sql stable security definer set search_path = public as $$
+returns uuid language sql stable security definer set search_path = public, extensions as $$
   select m.id from public.members m
   where m.group_id = p_group
     and (
@@ -138,12 +138,12 @@ returns uuid language sql stable security definer set search_path = public as $$
 $$;
 
 create or replace function public.is_member(p_group uuid)
-returns boolean language sql stable security definer set search_path = public as $$
+returns boolean language sql stable security definer set search_path = public, extensions as $$
   select public.my_member_id(p_group) is not null
 $$;
 
 create or replace function public.is_admin(p_group uuid)
-returns boolean language sql stable security definer set search_path = public as $$
+returns boolean language sql stable security definer set search_path = public, extensions as $$
   select coalesce((select m.is_admin from public.members m where m.id = public.my_member_id(p_group)), false)
 $$;
 
@@ -160,7 +160,7 @@ create policy "Members read their withdrawals" on public.withdrawals for select 
 
 -- Draw date for month i: first draw day on or after the start date, then monthly (same as format.js)
 create or replace function public.draw_date(p_start date, p_day int, p_month int)
-returns date language sql immutable as $$
+returns date language sql immutable set search_path = public, extensions as $$
   select (
     case when make_date(extract(year from p_start)::int, extract(month from p_start)::int, p_day) < p_start
       then make_date(extract(year from p_start)::int, extract(month from p_start)::int, p_day) + interval '1 month'
@@ -171,7 +171,7 @@ $$;
 
 -- Names go into emails, so keep them short and free of links and phone numbers
 create or replace function public.clean_label(p text, p_what text)
-returns text language plpgsql immutable as $$
+returns text language plpgsql immutable set search_path = public, extensions as $$
 declare v text := btrim(regexp_replace(coalesce(p, ''), '[[:cntrl:]]', ' ', 'g'));
 begin
   if length(v) = 0 or length(v) > 60 then
@@ -184,7 +184,7 @@ begin
 end $$;
 
 create or replace function public.gen_bhishi_code()
-returns text language sql volatile as $$
+returns text language sql volatile set search_path = public, extensions as $$
   select string_agg(substr('ABCDEFGHJKMNPQRSTUVWXYZ23456789', (get_byte(b, i) % 31) + 1, 1), '' order by i)
   from (select gen_random_bytes(8) as b) r, generate_series(0, 7) i
 $$;
@@ -194,7 +194,7 @@ $$;
 -- Create a group. The caller must have signed in with the creator's email.
 create or replace function public.create_group(
   p_name text, p_amount int, p_draw_day int, p_start_date date, p_members jsonb
-) returns uuid language plpgsql volatile security definer set search_path = public as $$
+) returns uuid language plpgsql volatile security definer set search_path = public, extensions as $$
 declare
   v_email text := lower(auth.jwt() ->> 'email');
   v_group uuid;
@@ -268,7 +268,7 @@ end $$;
 -- first name when the personal link token matches. Group ids are random UUIDs.
 create or replace function public.group_preview(p_group uuid, p_token text default null)
 returns table (name text, greet_name text)
-language sql stable security definer set search_path = public as $$
+language sql stable security definer set search_path = public, extensions as $$
   select g.name,
          (select split_part(m.name, ' ', 1) from public.members m
             join public.member_secrets s on s.member_id = m.id
@@ -279,7 +279,7 @@ $$;
 -- Sign in with a personal Bhishi code. The app first starts an anonymous session.
 -- Limited to 10 tries per session per hour (anonymous sign-ins are rate limited per IP too).
 create or replace function public.redeem_code(p_code text)
-returns uuid language plpgsql volatile security definer set search_path = public as $$
+returns uuid language plpgsql volatile security definer set search_path = public, extensions as $$
 declare
   v_code text := upper(regexp_replace(coalesce(p_code, ''), '[^A-Za-z0-9]', '', 'g'));
   v_member uuid;
@@ -304,14 +304,14 @@ end $$;
 -- The caller's own member row in a group, with their own link token and code
 create or replace function public.my_member(p_group uuid)
 returns table (member_id uuid, token text, code text)
-language sql stable security definer set search_path = public as $$
+language sql stable security definer set search_path = public, extensions as $$
   select s.member_id, s.token, s.code from public.member_secrets s
   where s.member_id = public.my_member_id(p_group)
 $$;
 
 -- Admin records this month's winner (from the wheel, or chosen manually)
 create or replace function public.record_draw(p_group uuid, p_member uuid)
-returns void language plpgsql volatile security definer set search_path = public as $$
+returns void language plpgsql volatile security definer set search_path = public, extensions as $$
 declare g public.groups;
 begin
   if not public.is_admin(p_group) then raise exception 'Only an admin can run the draw' using errcode = '42501'; end if;
@@ -332,7 +332,7 @@ end $$;
 
 -- Admin takes the picked member off this month's wheel ("not this month")
 create or replace function public.withdraw_member(p_group uuid, p_member uuid)
-returns void language plpgsql volatile security definer set search_path = public as $$
+returns void language plpgsql volatile security definer set search_path = public, extensions as $$
 declare v_month int;
 begin
   if not public.is_admin(p_group) then raise exception 'Only an admin can do this' using errcode = '42501'; end if;

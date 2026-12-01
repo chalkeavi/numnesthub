@@ -1,6 +1,7 @@
-# Bhishi app (single-page app): every group page loads the app shell
-/bhishi/dashboard/*  /bhishi/  200
-
 # Science: only the periodic table exists so far
 /science   /science/periodic-table/  302
 /science/  /science/periodic-table/  302
+
+# Bhishi app (single-page app): every group page loads the app shell.
+# (On the Worker this is handled in worker/index.js; kept for Cloudflare Pages.)
+/bhishi/dashboard/*  /bhishi/  200

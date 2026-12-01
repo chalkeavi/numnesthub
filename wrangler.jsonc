@@ -1,0 +1,19 @@
+// Cloudflare Worker config for numnesthub.com.
+// Build command: npm run build   ·   Deploy command: npx wrangler deploy
+// Secrets and plain variables are set in the Cloudflare dashboard (never here);
+// keep_vars stops a deploy from wiping the ones set there. See DEPLOY.md.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "numnesthub",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-11-01",
+  "keep_vars": true,
+  "assets": {
+    "directory": "./site",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash",
+    "run_worker_first": ["/api/*", "/bhishi/dashboard/*"]
+  },
+  "observability": { "enabled": true }
+}

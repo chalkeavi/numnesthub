@@ -1,6 +1,7 @@
 /* src/components/bhishi/MembersTable.jsx
-   Members list. Admins can add members until the first winner is drawn,
-   and edit any member's details at any time (the database enforces both). */
+   Members list. Everyone sees name, status and won month. Only admins see
+   emails and phones (the database returns them only to admins), can add
+   members until the first winner is drawn, and edit any member at any time. */
 import { useState } from 'react'
 import { Badge }  from '@/components/ui/Badge.jsx'
 import { Modal }  from '@/components/ui/Modal.jsx'
@@ -92,7 +93,7 @@ export function MembersTable({ group, viewer, onChanged }) {
           <thead>
             <tr>
               <th>Member</th>
-              <th>Contact</th>
+              {isAdmin && <th>Contact</th>}
               <th>Status</th>
               <th>Won Month</th>
               {isAdmin && <th aria-label="Edit" />}
@@ -112,7 +113,9 @@ export function MembersTable({ group, viewer, onChanged }) {
                       </div>
                     </div>
                   </td>
-                  <td className="text-muted">{m.email}{m.phone && <><br /><span className="text-xs">{m.phone}</span></>}</td>
+                  {isAdmin && (
+                    <td className="text-muted">{m.email}{m.phone && <><br /><span className="text-xs">{m.phone}</span></>}</td>
+                  )}
                   <td>
                     {wonMonth ? <Badge variant="green">✓ Won</Badge> : <Badge variant="gray">Pending</Badge>}
                   </td>
@@ -121,7 +124,11 @@ export function MembersTable({ group, viewer, onChanged }) {
                   </td>
                   {isAdmin && (
                     <td>
-                      <button type="button" className={styles.editBtn} onClick={() => open(m)} aria-label={`Edit ${m.name}`}>Edit</button>
+                      <button type="button" className={styles.editBtn} onClick={() => open(m)} aria-label={`Edit ${m.name}`} title={`Edit ${m.name}`}>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                        </svg>
+                      </button>
                     </td>
                   )}
                 </tr>
@@ -137,7 +144,7 @@ export function MembersTable({ group, viewer, onChanged }) {
         title={editing === 'new' ? 'Add a member' : `Edit ${editing?.name || ''}`}
         subtitle={editing === 'new'
           ? 'They get an invite email with their personal link and Bhishi code. The Bhishi gets one more month.'
-          : 'Change their name, email or phone. A new email gets a fresh invite.'}
+          : 'Change their name, email or contact number. A new email gets a fresh invite.'}
         maxWidth={460}
       >
         <form onSubmit={save}>
@@ -151,7 +158,7 @@ export function MembersTable({ group, viewer, onChanged }) {
             {isSelf && <p className="text-xs text-muted" style={{ marginTop: 6 }}>If you change your own email, log in again with the new one.</p>}
           </div>
           <div className="form-group">
-            <label className="form-label" htmlFor="mem-phone">Phone (optional)</label>
+            <label className="form-label" htmlFor="mem-phone">Contact number (optional)</label>
             <input id="mem-phone" className="form-input" type="tel" inputMode="tel" value={form.phone} onChange={setF('phone')} />
           </div>
           <label className={styles.adminCheck} title={isFirst ? 'The creator is always an admin' : 'Admins can run the draw'}>

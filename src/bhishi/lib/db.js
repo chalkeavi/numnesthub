@@ -8,6 +8,8 @@
  * Both implementations share the same async API.
  *
  * Member shape: { id, name, email, phone, isAdmin, token?, code? }
+ *   email, phone – in Supabase mode only for the viewer's own row, or for every
+ *                  row when the viewer is an admin (005_private_contacts.sql)
  *   token – secret in the member's personal link (/dashboard/<group>?m=<token>)
  *   code  – short personal Bhishi code typed on the login screen (e.g. K7MQ-3XPA)
  *   In Supabase mode the browser never receives other members' token or code;
@@ -200,6 +202,20 @@ const local = {
     return { group: g, member: g.members[i] }
   },
 
+  // Same rules as public.update_my_profile (005_private_contacts.sql)
+  async updateMyProfile(groupId, data) {
+    const all = restore()
+    const g = all.find((x) => x.id === groupId)
+    const i = g?.members.findIndex((x) => x.token === session.get(groupId)) ?? -1
+    if (i < 0) throw new Error('You are not in this Bhishi')
+    const c = cleanMember(data)
+    if (g.members.some((x, j) => x.email === c.email && j !== i)) throw new Error('That email is already used by another member of this Bhishi')
+    g.members[i] = { ...g.members[i], name: c.name, email: c.email, phone: c.phone }
+    if (i === 0) g.adminName = c.name
+    persist(all)
+    return { group: g, member: g.members[i] }
+  },
+
   // Same rules as public.import_past_winners (004_past_winners.sql)
   async importPastWinners(groupId, memberIds) {
     const all = restore()
@@ -219,7 +235,7 @@ const local = {
 // ───────────────────────────────────────────────────────
 //  REMOTE  (Supabase)
 // ───────────────────────────────────────────────────────
-function mapRow(g) {
+function mapRow(g, contacts = {}) {
   const winners = {}
   for (const d of g.draws ?? []) winners[String(d.month_index)] = d.member_id
   const withdrawals = {}
@@ -237,12 +253,19 @@ function mapRow(g) {
     withdrawals,
     members: (g.members ?? [])
       .sort((a, b) => a.position - b.position)
-      .map((m) => ({ id: m.id, name: m.name, email: m.email, phone: m.phone || '', isAdmin: m.is_admin })),
+      .map((m) => ({ id: m.id, name: m.name, email: contacts[m.id]?.email || '', phone: contacts[m.id]?.phone || '', isAdmin: m.is_admin })),
   }
 }
 
-// Row Level Security returns only groups the signed-in user belongs to
-const selectQ = '*, members(id, name, email, phone, is_admin, position), draws(month_index, member_id), withdrawals(month_index, member_id)'
+// Row Level Security returns only groups the signed-in user belongs to.
+// Emails and phones are not readable here; member_contacts() gives the ones this user may see.
+const selectQ = '*, members(id, name, is_admin, position), draws(month_index, member_id), withdrawals(month_index, member_id)'
+
+async function loadContacts() {
+  const { data, error } = await supabase.rpc('member_contacts')
+  if (error) return {}
+  return Object.fromEntries((data ?? []).map((c) => [c.member_id, c]))
+}
 
 // Turn a database refusal into a message for the user
 const fail = (error) => { throw new Error(error?.message || 'Something went wrong') }
@@ -261,15 +284,21 @@ const remote = {
   },
 
   async getGroup(id) {
-    const { data, error } = await supabase.from('groups').select(selectQ).eq('id', id).maybeSingle()
+    const [{ data, error }, contacts] = await Promise.all([
+      supabase.from('groups').select(selectQ).eq('id', id).maybeSingle(),
+      loadContacts(),
+    ])
     if (error || !data) return null
-    return mapRow(data)
+    return mapRow(data, contacts)
   },
 
   async getAllGroups() {
-    const { data, error } = await supabase.from('groups').select(selectQ).order('created_at', { ascending: false })
+    const [{ data, error }, contacts] = await Promise.all([
+      supabase.from('groups').select(selectQ).order('created_at', { ascending: false }),
+      loadContacts(),
+    ])
     if (error) return []
-    return (data ?? []).map(mapRow)
+    return (data ?? []).map((g) => mapRow(g, contacts))
   },
 
   // Groups of the signed-in user (the email was proven by the one-time code)
@@ -341,6 +370,16 @@ const remote = {
     if (error) fail(error)
     const group = await this.getGroup(groupId)
     return { group, member: group.members.find((m) => m.id === memberId) }
+  },
+
+  // Any member, their own row only (checked by the database)
+  async updateMyProfile(groupId, data) {
+    const { error } = await supabase.rpc('update_my_profile', {
+      p_group: groupId, p_name: data.name, p_email: data.email, p_phone: data.phone || '',
+    })
+    if (error) fail(error)
+    const group = await this.getGroup(groupId)
+    return { group, member: group && await this.getViewer(group) }
   },
 
   async signOut() {

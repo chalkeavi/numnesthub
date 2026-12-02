@@ -12,6 +12,7 @@ import { WinnersCard, RemainingCard } from '@/components/bhishi/Standings.jsx'
 import { RemindersCard } from '@/components/bhishi/RemindersCard.jsx'
 import { EmailGate }     from '@/components/bhishi/EmailGate.jsx'
 import { PastWinnersModal, pastMonthCount } from '@/components/bhishi/PastWinnersModal.jsx'
+import { ProfileModal }  from '@/components/bhishi/ProfileModal.jsx'
 import styles from './DashboardPage.module.css'
 
 export function DashboardPage() {
@@ -25,6 +26,7 @@ export function DashboardPage() {
   const [greetName, setGreetName] = useState(null) // from a personal link, before email check
   const [reload, setReload] = useState(0)
   const [pastOpen, setPastOpen] = useState(false)
+  const [profileOpen, setProfileOpen] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -114,9 +116,15 @@ export function DashboardPage() {
           <span className={styles.youName}>
             {viewer.name}{viewer.isAdmin && <span className={styles.adminTag}>Admin</span>}
           </span>
-          <button type="button" className={styles.switch} onClick={openLoginModal}>Switch</button>
+          <span className={styles.youActions}>
+            <button type="button" className={styles.switch} onClick={() => setProfileOpen(true)}>Edit profile</button>
+            <button type="button" className={styles.switch} onClick={openLoginModal}>Switch</button>
+          </span>
         </div>
       </header>
+      {profileOpen && (
+        <ProfileModal group={g} viewer={viewer} onClose={() => setProfileOpen(false)} onSaved={() => setReload((r) => r + 1)} />
+      )}
 
       {/* ── STATS ── */}
       <div className={styles.statsRow}>

@@ -13,6 +13,7 @@ import { RemindersCard } from '@/components/bhishi/RemindersCard.jsx'
 import { EmailGate }     from '@/components/bhishi/EmailGate.jsx'
 import { PastWinnersModal, pastMonthCount } from '@/components/bhishi/PastWinnersModal.jsx'
 import { ProfileModal }  from '@/components/bhishi/ProfileModal.jsx'
+import { DeleteGroupModal } from '@/components/bhishi/DeleteGroupModal.jsx'
 import styles from './DashboardPage.module.css'
 
 export function DashboardPage() {
@@ -27,6 +28,7 @@ export function DashboardPage() {
   const [reload, setReload] = useState(0)
   const [pastOpen, setPastOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
+  const [deleteOpen, setDeleteOpen] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -94,6 +96,7 @@ export function DashboardPage() {
   const pool      = g.amount * total
   const active    = isGroupActive(g)
   const myLink    = memberLink(g, viewer)
+  const isCreator = g.members[0]?.id === viewer.id // the creator is always the first member
 
   const copy = (text, what) =>
     navigator.clipboard.writeText(text).then(() => toast(`${what} copied`, 'success'))
@@ -124,6 +127,11 @@ export function DashboardPage() {
       </header>
       {profileOpen && (
         <ProfileModal group={g} viewer={viewer} onClose={() => setProfileOpen(false)} onSaved={() => setReload((r) => r + 1)} />
+      )}
+
+      {deleteOpen && (
+        <DeleteGroupModal group={g} viewer={viewer} onClose={() => setDeleteOpen(false)}
+          onDeleted={() => { session.remove(g.id); toast(`“${g.name}” was deleted.`, 'success'); navigate('/') }} />
       )}
 
       {/* ── STATS ── */}
@@ -177,6 +185,13 @@ export function DashboardPage() {
               <Button variant="secondary" size="sm" onClick={() => copy(myLink, 'Personal link')}>Copy</Button>
             </div>
           </div>
+          {isCreator && (
+            <div className="card">
+              <div className="card-title">Delete this Bhishi</div>
+              <p className="text-xs text-muted">Only you, as the person who started it, can delete it. It disappears for every member and can’t come back.</p>
+              <Button variant="danger" size="sm" style={{ marginTop: 10 }} onClick={() => setDeleteOpen(true)}>Delete Bhishi</Button>
+            </div>
+          )}
         </aside>
       </div>
     </div>

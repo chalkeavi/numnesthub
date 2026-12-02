@@ -1,7 +1,8 @@
 /**
  * functions/api/login-code.js – Cloudflare Pages Function (POST /api/login-code)
  *
- * Emails a Bhishi login code, but only to addresses that belong to a Bhishi.
+ * Emails a Bhishi login code, but only to addresses that belong to a Bhishi
+ * (one that has not been deleted).
  * The reply is always the same ({ ok: true }), so nobody can use this to test
  * who is a member. Supabase Auth creates, emails, rate-limits and checks the code.
  *
@@ -36,7 +37,7 @@ export async function onRequestPost({ request, env }) {
   if (key.startsWith('eyJ')) headers.Authorization = `Bearer ${key}` // legacy JWT-style service key
 
   try {
-    const res = await fetch(`${base}/rest/v1/members?email=eq.${encodeURIComponent(email)}&select=id&limit=1`, { headers })
+    const res = await fetch(`${base}/rest/v1/members?email=eq.${encodeURIComponent(email)}&select=id,groups!inner(id)&groups.deleted_at=is.null&limit=1`, { headers })
     const rows = res.ok ? await res.json() : []
     if (rows.length) {
       const otp = await fetch(`${base}/auth/v1/otp`, { method: 'POST', headers, body: JSON.stringify({ email, create_user: true }) })

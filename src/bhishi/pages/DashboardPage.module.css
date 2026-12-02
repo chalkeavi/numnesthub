@@ -60,13 +60,14 @@
 .statVal small { font-size: .85rem; color: var(--muted); }
 
 /* 2-col layout */
-.cols { display: grid; grid-template-columns: 1fr 330px; gap: 22px; align-items: start; }
-.mainCol { display: flex; flex-direction: column; gap: 20px; }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 22px; align-items: start; }
+/* min-width: 0 stops wide content (members table, key link) stretching the column past the screen */
+.mainCol { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
 .mainCol > * { margin-bottom: 0 !important; }
-.sideCol { display: flex; flex-direction: column; gap: 16px; }
+.sideCol { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 
 @media(max-width: 860px) {
-  .cols { grid-template-columns: 1fr; }
+  .cols { grid-template-columns: minmax(0, 1fr); }
 }
 @media(max-width: 560px) {
   .statsRow { grid-template-columns: 1fr; }

@@ -103,23 +103,23 @@ const local = {
   },
 
   async getGroup(id) {
-    return restore().find((g) => g.id === id) ?? null
+    return restore().find((g) => g.id === id && !g.deletedAt) ?? null
   },
 
   async getAllGroups() {
-    return restore()
+    return restore().filter((g) => !g.deletedAt)
   },
 
   // Groups this email belongs to
   async getGroupsByEmail(email) {
     const e = normEmail(email)
     if (!e) return []
-    return restore().filter((g) => g.members.some((m) => m.email === e))
+    return restore().filter((g) => !g.deletedAt && g.members.some((m) => m.email === e))
   },
 
   async findByCode(code) {
     const c = normCode(code)
-    for (const g of restore()) {
+    for (const g of restore().filter((x) => !x.deletedAt)) {
       const member = g.members.find((m) => m.code === c)
       if (member) return { group: g, member }
     }
@@ -134,7 +134,7 @@ const local = {
 
   // What a locked-out visitor sees: the group name, and a first name for a personal link
   async groupPreview(id, token) {
-    const g = restore().find((x) => x.id === id)
+    const g = restore().find((x) => x.id === id && !x.deletedAt)
     if (!g) return null
     const m = token ? g.members.find((x) => x.token === token) : null
     return { name: g.name, greetName: m ? m.name.split(' ')[0] : null }
@@ -227,6 +227,13 @@ const local = {
     g.currentMonth = memberIds.length
     persist(all)
     return g
+  },
+
+  // Creator only (the first member); the app has already checked a fresh email code
+  async deleteGroup(groupId) {
+    const all = restore()
+    const g = all.find((x) => x.id === groupId)
+    if (g) { g.deletedAt = new Date().toISOString(); persist(all) }
   },
 
   async signOut() {},
@@ -382,6 +389,12 @@ const remote = {
     return { group, member: group && await this.getViewer(group) }
   },
 
+  // Creator only, within 10 minutes of a fresh email code (checked by the database)
+  async deleteGroup(groupId) {
+    const { error } = await supabase.rpc('delete_my_group', { p_group: groupId })
+    if (error) fail(error)
+  },
+
   async signOut() {
     await supabase.auth.signOut()
   },
@@ -404,6 +417,12 @@ export const session = {
   get:  (groupId) => session.all()[groupId] || null,
   set:  (groupId, token) => {
     localStorage.setItem(sessKey, JSON.stringify({ ...session.all(), [groupId]: token }))
+    changed()
+  },
+  // Forget one Bhishi on this device (after it was deleted)
+  remove: (groupId) => {
+    const all = session.all(); delete all[groupId]
+    localStorage.setItem(sessKey, JSON.stringify(all))
     changed()
   },
   // Log out: forget every Bhishi this device was signed in to

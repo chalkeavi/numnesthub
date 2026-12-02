@@ -5,13 +5,16 @@
  * binding, with site/_headers applied. This script only handles:
  *   POST /api/send-email   → functions/api/send-email.js
  *   POST /api/login-code   → functions/api/login-code.js
+ *   POST /api/admin-code   → functions/api/admin-code.js
  *   /bhishi/dashboard/*    → the Bhishi app shell (site/bhishi/index.html)
+ *   /admin/bhishi          → the hidden site-owner page (site/bhishi/admin.html), noindex
  * The same functions also work unchanged on Cloudflare Pages (functions/ folder).
  */
 import { onRequestPost as sendEmail } from '../functions/api/send-email.js'
 import { onRequestPost as loginCode } from '../functions/api/login-code.js'
+import { onRequestPost as adminCode } from '../functions/api/admin-code.js'
 
-const API = { '/api/send-email': sendEmail, '/api/login-code': loginCode }
+const API = { '/api/send-email': sendEmail, '/api/login-code': loginCode, '/api/admin-code': adminCode }
 
 export default {
   async fetch(request, env, ctx) {
@@ -31,6 +34,15 @@ export default {
     // Every Bhishi group page loads the single-page app
     if (url.pathname.startsWith('/bhishi/dashboard/')) {
       return env.ASSETS.fetch(new Request(new URL('/bhishi/', url), request))
+    }
+
+    // Hidden site-owner page: not linked anywhere, never indexed or cached
+    if (url.pathname === '/admin/bhishi' || url.pathname === '/admin/bhishi/') {
+      const page = await env.ASSETS.fetch(new Request(new URL('/bhishi/admin', url), request))
+      const res = new Response(page.body, page)
+      res.headers.set('X-Robots-Tag', 'noindex, nofollow')
+      res.headers.set('Cache-Control', 'no-store')
+      return res
     }
 
     return env.ASSETS.fetch(request)

@@ -4,6 +4,7 @@ import { resolve, join, extname } from 'path'
 import { existsSync, readFileSync, statSync } from 'fs'
 import { onRequestPost as sendEmail } from './functions/api/send-email.js'
 import { onRequestPost as loginCode } from './functions/api/login-code.js'
+import { onRequestPost as adminCode } from './functions/api/admin-code.js'
 
 // Read KEY=VALUE lines from .dev.vars (the same file `wrangler pages dev` uses)
 function loadDevVars() {
@@ -19,7 +20,7 @@ function loadDevVars() {
 
 // `npm run dev`: serve /api/* with the real Cloudflare functions, using .dev.vars
 function localApi(env) {
-  const routes = { '/api/send-email': sendEmail, '/api/login-code': loginCode }
+  const routes = { '/api/send-email': sendEmail, '/api/login-code': loginCode, '/api/admin-code': adminCode }
   return {
     name: 'local-api',
     configureServer(server) {
@@ -61,6 +62,11 @@ function hubSite() {
           res.writeHead(302, { Location: '/bhishi/' + (query ? `?${query}` : '') })
           return res.end()
         }
+        // Hidden site-owner page (the Worker does the same on numnesthub.com)
+        if (path === '/admin/bhishi' || path === '/admin/bhishi/') {
+          req.url = '/bhishi/admin.html'
+          return next()
+        }
         if (path.startsWith('/bhishi') || path.startsWith('/api/') || path.startsWith('/@')) return next()
         let file = resolve(hub, '.' + path)
         if (file !== hub && !file.startsWith(hub + '/')) return next()
@@ -98,6 +104,11 @@ export default defineConfig(({ command }) => {
       emptyOutDir: true,
       sourcemap: false,
       rollupOptions: {
+        // Two pages: the Bhishi app, and the hidden site-owner page (/admin/bhishi)
+        input: {
+          main:  resolve(__dirname, 'src/bhishi/index.html'),
+          admin: resolve(__dirname, 'src/bhishi/admin.html'),
+        },
         output: {
           manualChunks: {
             vendor: ['react', 'react-dom', 'react-router-dom'],

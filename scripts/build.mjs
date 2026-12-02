@@ -4,6 +4,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CALCS, CATEGORIES, ICONS, urlFor } from '../site/assets/calcs.js';
+import { buildPeriodicTable } from './ptable-pages.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', 'site');
 const ORIGIN = 'https://numnesthub.com';
@@ -29,7 +30,7 @@ function write(path, html) {
   writeFileSync(file, html);
 }
 
-function layout({ path, title, desc, body, crumbs = [], jsonld = [], page = 'page', noindex = false }) {
+function layout({ path, title, desc, body, crumbs = [], jsonld = [], page = 'page', noindex = false, head = '' }) {
   if (!noindex) pages.push(path);
   const crumbHtml = crumbs.length
     ? `<nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li>${crumbs.map(([n, u], i) => i === crumbs.length - 1 ? `<li aria-current="page">${esc(n)}</li>` : `<li><a href="${u}">${esc(n)}</a></li>`).join('')}</ol></nav>`
@@ -52,6 +53,7 @@ ${noindex ? '<meta name="robots" content="noindex">' : ''}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css?v=${VERSION}">
+${head.replaceAll('__V__', VERSION)}
 <!-- Google AdSense: paste the auto-ads / publisher script here once the site is approved. -->
 ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</script>`).join('\n')}
 <script type="module" src="/assets/app.js?v=${VERSION}"></script>
@@ -64,7 +66,7 @@ ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</sc
     <nav class="main-nav" aria-label="Main">
       <a href="/calculators/" data-nav="calculators">${icon('percent')}<span>Calculators</span></a>
       ${navMenu('tools', 'wrench', 'Tools', [['/bhishi/', 'group', 'Bhishi', 'Run a savings group: members, draws, winners']])}
-      ${navMenu('science', 'atom', 'Science', [['/science/periodic-table/', 'atom', 'Periodic Table', 'Coming soon']])}
+      ${navMenu('science', 'atom', 'Science', [['/science/periodic-table/', 'atom', 'Periodic Table', '118 elements, tricks and games']])}
     </nav>
     <form class="search" role="search" action="/calculators/" autocomplete="off">
       ${icon('search')}
@@ -225,14 +227,8 @@ info('/terms/', 'Terms of Use', 'Terms of use for NumNestHub calculators and too
 info('/contact/', 'Contact', 'Contact NumNestHub with feedback, corrections or calculator requests.', `<p>We read every message. Found a mistake, want a new calculator, or have a question about Bhishi groups?</p><p>Email: <a href="mailto:hello@numnesthub.com">hello@numnesthub.com</a></p><p>We usually reply within two working days.</p>`);
 
 // ---------- 404, sitemap, robots ----------
-// Science section: placeholder until the periodic table ships (noindex: no thin pages in search)
-write('/science/periodic-table/', layout({
-  path: '/science/periodic-table/', noindex: true, page: 'science',
-  title: 'Interactive Periodic Table – Coming Soon | NumNestHub',
-  desc: 'An interactive periodic table with a page for each of the 118 elements is coming soon to NumNestHub.',
-  crumbs: [['Periodic Table', '/science/periodic-table/']],
-  body: `<section class="card soon">${icon('atom', 'soon-ico')}<p class="soon-kicker">Science · Coming soon</p><h1>Interactive Periodic Table</h1><p class="lead">All 118 elements, each with its own page: atomic number, mass, electron configuration, uses and history. We're building it now.</p><div class="soon-actions"><a class="btn" href="/calculators/">Browse calculators</a><a class="btn-ghost" href="/bhishi/">Try Bhishi</a></div></section>`,
-}));
+// Science: interactive periodic table + one page per element
+buildPeriodicTable({ layout, write, icon, esc, adSlot });
 
 write('/404.html', layout({ path: '/404.html', noindex: true, title: 'Page not found | NumNestHub', desc: 'Page not found.', page: 'hub', body: `<div class="hub-head"><h1>That page wandered off.</h1><p class="lead">Try one of these calculators instead.</p></div>${grid(CALCS, false)}` }));
 const today = new Date().toISOString().slice(0, 10);

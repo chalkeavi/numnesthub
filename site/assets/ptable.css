@@ -245,3 +245,15 @@
 .pt-promo .ico { width: 34px; height: 34px; padding: 6px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); }
 .pt-promo span { display: block; font-size: .85rem; color: var(--ink-3); }
 .prose .mns { margin-bottom: 1em; }
+
+/* themed effects (ptable-fx.js) */
+.pt-fx { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 55; }
+.fx-dizzy .el:not(.ph), .el-hero.fx-dizzy { animation: dizzy 1.8s ease-in-out; }
+.fx-dizzy .el:nth-child(3n+1) { animation-delay: .08s; }
+.fx-dizzy .el:nth-child(3n+2) { animation-delay: .16s; }
+@keyframes dizzy { 20% { transform: rotate(-5deg) translateX(-2px); } 45% { transform: rotate(4deg) translateX(2px) translateY(1px); } 70% { transform: rotate(-2deg); } 100% { transform: none; } }
+button.el-tile { border: 0; font: inherit; cursor: pointer; transition: transform .2s var(--ease); }
+button.el-tile:hover { transform: translateY(-2px) rotate(-2deg); }
+.pt-fx-toggle { height: 36px; flex: none; }
+.pt-fx-toggle[aria-pressed="false"] { opacity: .7; }
+@media (prefers-reduced-motion: reduce) { .fx-dizzy .el, .el-hero.fx-dizzy { animation: none; } }

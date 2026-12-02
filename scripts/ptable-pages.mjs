@@ -144,7 +144,7 @@ function elementPage(e, { layout, write, icon, esc, adSlot }) {
 <div class="calc-layout el-layout">
   <div class="tool-col">
     <section class="card el-hero">
-      <div class="el-tile c-${e.c}"><b>${e.z}</b><strong>${e.s}</strong><span>${esc(e.n)}</span><em>${e.m}</em></div>
+      <button type="button" class="el-tile c-${e.c}" data-fx='${JSON.stringify({ s: e.s, c: e.c, ph: e.ph, rad: e.rad, pred: e.pred })}' title="Tap me" aria-label="Play the ${esc(e.n)} animation"><b>${e.z}</b><strong>${e.s}</strong><span>${esc(e.n)}</span><em>${e.m}</em></button>
       <div class="el-hero-txt">
         <p class="el-kicker">Element ${e.z} · ${esc(cat.name)}${e.rad ? ' · Radioactive' : ''}</p>
         <h1>${esc(e.n)} (${e.s})</h1>
@@ -191,7 +191,7 @@ function elementPage(e, { layout, write, icon, esc, adSlot }) {
   let desc = `${e.n} (${e.s}) is element ${e.z}, ${article(cat.name)} ${cat.name.toLowerCase()}. Electron configuration ${e.conf}, ${val.n} valence electron${val.n === 1 ? '' : 's'}, uses, properties and an easy memory trick.`;
   if (desc.length > 165) desc = desc.slice(0, 162).replace(/\s+\S*$/, '') + '…';
   const jsonld = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, ans]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: ans } })) }];
-  write(path, layout({ path, title, desc, body, page: 'science', head: '<link rel="stylesheet" href="/assets/ptable.css?v=__V__">', crumbs: [['Science', BASE], ['Periodic Table', BASE], [e.n, path]].filter((c, i) => i !== 0), jsonld }));
+  write(path, layout({ path, title, desc, body, page: 'science', head: '<link rel="stylesheet" href="/assets/ptable.css?v=__V__"><script type="module" src="/assets/ptable-el.js?v=__V__"></script>', crumbs: [['Science', BASE], ['Periodic Table', BASE], [e.n, path]].filter((c, i) => i !== 0), jsonld }));
 }
 
 // ---------- the interactive table page ----------
@@ -225,7 +225,7 @@ function tablePage({ layout, write, icon, esc, adSlot }) {
   <section class="card pt-card" aria-label="Periodic table">
     <div class="pt-toolbar">
       <div class="chips pt-modes" role="group" aria-label="Colour the table by">${modes.map(([k, l], i) => `<button type="button" class="chip${i ? '' : ' is-on'}" data-mode="${k}" aria-pressed="${i ? 'false' : 'true'}">${l}</button>`).join('')}</div>
-      <label class="pt-find">${icon('search')}<span class="sr">Find an element</span><input type="search" placeholder="Find an element" autocomplete="off" enterkeyhint="go"></label>
+      <button type="button" class="chip pt-fx-toggle" aria-pressed="true" hidden>✨ Effects on</button><label class="pt-find">${icon('search')}<span class="sr">Find an element</span><input type="search" placeholder="Find an element" autocomplete="off" enterkeyhint="go"></label>
     </div>
     <div class="pt-explain" aria-live="polite"><p>Colours show <b>families</b>. Elements in the same column (group) behave alike because they have the same number of outer electrons.</p></div>
     <div class="pt-scroll">

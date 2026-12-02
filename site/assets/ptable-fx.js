@@ -57,16 +57,16 @@ function spawn(t, origin) {
   const small = w < 700; const n = small ? 22 : 36; const out = [];
   for (let i = 0; i < n; i++) {
     const useThing = t.things.length && Math.random() < (t.kind === 'gas' ? 0.14 : 0.28);
-    const base = { life: 0, max: R(2.2, 3.4), rot: R(0, 6.28), vr: R(-2, 2), thing: useThing ? pick(t.things) : null };
+    const base = { life: 0, delay: R(0, 1.6), max: R(4.5, 6), rot: R(0, 6.28), vr: R(-0.9, 0.9), thing: useThing ? pick(t.things) : null };
     if (t.kind === 'gas') {
-      out.push({ ...base, type: useThing ? 'thing' : 'puff', x: R(0, w), y: R(h * 0.35, h + 60), vx: R(-12, 12), vy: R(-40, -14), r: R(26, small ? 60 : 90), ph: R(0, 6.28), size: R(22, 34), max: R(2.4, 3.6) });
+      out.push({ ...base, type: useThing ? 'thing' : 'puff', x: R(0, w), y: R(h * 0.35, h + 60), vx: R(-8, 8), vy: R(-26, -9), r: R(34, small ? 70 : 110), ph: R(0, 6.28), size: R(34, 48), max: R(5, 6.5) });
     } else if (t.kind === 'liquid') {
-      out.push({ ...base, type: useThing ? 'thing' : 'drop', x: R(0, w), y: R(-h * 0.6, -20), vx: 0, vy: R(220, 420), r: R(5, 11), size: R(22, 32) });
+      out.push({ ...base, type: useThing ? 'thing' : 'drop', x: R(0, w), y: R(-h * 0.3, -20), vx: 0, vy: R(110, 190), r: R(9, 16), size: R(34, 48) });
     } else if (t.kind === 'atoms') {
-      out.push({ ...base, type: 'atom', x: origin ? origin.x + R(-140, 140) : R(0, w), y: origin ? origin.y + R(-100, 100) : R(0, h), vx: R(-30, 30), vy: R(-30, 30), r: R(3, 6), size: R(18, 28), max: R(0.6, 1.6), thing: Math.random() < 0.3 ? '⚛️' : null });
+      out.push({ ...base, type: 'atom', x: origin ? origin.x + R(-140, 140) : R(0, w), y: origin ? origin.y + R(-100, 100) : R(0, h), vx: R(-15, 15), vy: R(-15, 15), r: R(4, 8), size: R(28, 40), max: R(1.8, 3.2), thing: Math.random() < 0.3 ? '⚛️' : null });
     } else {
-      out.push({ ...base, type: useThing ? 'thing' : t.kind, x: R(-20, w + 20), y: R(-h * 0.7, -30), vx: R(-25, 25), vy: R(40, 160), g: R(420, 620), r: R(small ? 6 : 8, small ? 14 : 20), pts: shape(Math.floor(R(6, 9))), size: R(24, 36), facets: Math.floor(R(4, 7)) });
-      if (t.rad && Math.random() < 0.5) out.push({ ...base, type: 'glow', x: R(0, w), y: R(0, h), vx: R(-10, 10), vy: R(-20, -5), r: R(2, 4), max: R(1.5, 2.5) });
+      out.push({ ...base, type: useThing ? 'thing' : t.kind, x: R(-20, w + 20), y: R(-h * 0.25, -40), vx: R(-15, 15), vy: R(20, 60), g: R(120, 190), r: R(small ? 13 : 16, small ? 24 : 34), pts: shape(Math.floor(R(6, 9))), size: R(36, 52), facets: Math.floor(R(4, 7)) });
+      if (t.rad && Math.random() < 0.5) out.push({ ...base, type: 'glow', x: R(0, w), y: R(0, h), vx: R(-6, 6), vy: R(-12, -4), r: R(3, 6), max: R(3, 4.5) });
     }
   }
   return out;
@@ -80,10 +80,11 @@ function draw(t, dt) {
   ctx.clearRect(0, 0, w, h);
   parts = parts.filter((p) => p.life < p.max && p.y < h + 80);
   for (const p of parts) {
+    if (p.delay > 0) { p.delay -= dt; continue; }
     p.life += dt;
-    const fadeIn = Math.min(1, p.life / 0.25); const fadeOut = Math.min(1, (p.max - p.life) / 0.6); const a = Math.max(0, Math.min(fadeIn, fadeOut));
+    const fadeIn = Math.min(1, p.life / 0.35); const fadeOut = Math.min(1, (p.max - p.life) / 1); const a = Math.max(0, Math.min(fadeIn, fadeOut));
     if (p.g) p.vy += p.g * dt;
-    if (p.type === 'puff' || (t.kind === 'gas' && p.type === 'thing')) { p.ph += dt * 2; p.vx += Math.sin(p.ph) * 18 * dt; }
+    if (p.type === 'puff' || (t.kind === 'gas' && p.type === 'thing')) { p.ph += dt * 1.3; p.vx += Math.sin(p.ph) * 12 * dt; }
     p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
     ctx.save(); ctx.translate(p.x, p.y); ctx.globalAlpha = a;
     if (p.type === 'thing') {
@@ -132,7 +133,7 @@ export function playElement(e, { origin, dizzyTarget } = {}) {
   parts = spawn(current, origin);
   if (current.dizzy && dizzyTarget) {
     dizzyEl = dizzyTarget; dizzyEl.classList.remove('fx-dizzy'); void dizzyEl.offsetWidth; dizzyEl.classList.add('fx-dizzy');
-    setTimeout(() => dizzyEl && dizzyEl.classList.remove('fx-dizzy'), 1900);
+    setTimeout(() => dizzyEl && dizzyEl.classList.remove('fx-dizzy'), 3200);
   }
   if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); }
 }

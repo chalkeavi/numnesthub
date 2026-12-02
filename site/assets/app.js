@@ -184,7 +184,7 @@ function replayIcon(el) {
 function initHub(app) {
   const grid = $('[data-grid]', app); if (!grid) return;
   $$('.chip', app).forEach((chip) => chip.addEventListener('click', () => {
-    $$('.chip', app).forEach((x) => x.classList.toggle('is-on', x === chip));
+    $$('.chip', app).forEach((x) => { x.classList.toggle('is-on', x === chip); x.setAttribute('aria-pressed', String(x === chip)); });
     const k = chip.dataset.filter; let i = 0;
     $$('.tile', grid).forEach((t) => t.classList.toggle('is-hidden', false));
     $$('.cat-group', grid).forEach((g) => { g.hidden = !(k === 'all' || g.dataset.cat === k); });

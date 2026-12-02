@@ -81,7 +81,7 @@ export function DrawSection({ group, viewer }) {
       const updated = await db.recordWinner(group.id, currMonth, winner.id)
       setPicked(null); setCurrent(null)
       refreshGroup(updated)
-      showWinner({ member: winner, monthNum: currMonth + 1, pool: group.amount * totalMonths })
+      showWinner({ member: winner, monthNum: currMonth + 1, pool: group.amount * totalMonths, group: updated })
       sendWinnerEmails(updated, winner, currMonth + 1).then((failed) => {
         if (failed.length) toast(`Winner email failed for ${failed.join(', ')}`, 'warn')
       }).catch((err) => toast('Winner emails failed: ' + err.message, 'warn'))

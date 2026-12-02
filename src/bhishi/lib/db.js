@@ -200,6 +200,19 @@ const local = {
     return { group: g, member: g.members[i] }
   },
 
+  // Same rules as public.import_past_winners (004_past_winners.sql)
+  async importPastWinners(groupId, memberIds) {
+    const all = restore()
+    const g = all.find((x) => x.id === groupId)
+    if (!g) throw new Error('Bhishi not found')
+    if (Object.keys(g.winners || {}).length) throw new Error('Earlier winners can only be added before the first draw on NumNestHub')
+    if (new Set(memberIds).size !== memberIds.length) throw new Error('Each member can win only once')
+    memberIds.forEach((id, i) => { g.winners[String(i)] = id })
+    g.currentMonth = memberIds.length
+    persist(all)
+    return g
+  },
+
   async signOut() {},
 }
 
@@ -311,6 +324,13 @@ const remote = {
     if (error) fail(error)
     const group = await this.getGroup(groupId)
     return { group, member: group.members.find((m) => m.id === id) }
+  },
+
+  // Admin only, before any draw here; months whose draw date has passed (checked by the database)
+  async importPastWinners(groupId, memberIds) {
+    const { error } = await supabase.rpc('import_past_winners', { p_group: groupId, p_members: memberIds })
+    if (error) fail(error)
+    return this.getGroup(groupId)
   },
 
   // Admin only, any time (checked by the database)

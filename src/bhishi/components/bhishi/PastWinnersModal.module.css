@@ -1,0 +1,13 @@
+/* src/components/bhishi/PastWinnersModal.module.css */
+.list { display: grid; gap: 8px; max-height: 46vh; overflow-y: auto; padding-right: 2px; }
+.row {
+  display: grid; grid-template-columns: 150px 1fr; gap: 12px; align-items: center;
+  padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--r-md, 10px); background: var(--surface-2);
+}
+.locked { opacity: .55; }
+.month { display: grid; line-height: 1.25; }
+.num { font-weight: 700; font-size: .9rem; }
+.date { font-size: .76rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.note { margin: 14px 0 16px; font-size: .84rem; color: var(--text-2, var(--muted)); }
+.actions { display: flex; gap: 10px; }
+@media (max-width: 480px) { .row { grid-template-columns: 1fr; gap: 6px; } }

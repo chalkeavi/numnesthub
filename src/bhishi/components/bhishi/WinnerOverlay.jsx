@@ -24,7 +24,19 @@ export function WinnerOverlay() {
 
   if (!winnerOverlay) return null
 
-  const { member, monthNum, pool } = winnerOverlay
+  const { member, monthNum, pool, group } = winnerOverlay
+
+  // Progress, winners so far and who is still waiting
+  const total = group?.members.length || 0
+  const past = group
+    ? Object.entries(group.winners || {})
+      .map(([m, id]) => ({ month: Number(m), m: group.members.find((x) => x.id === id) }))
+      .filter((w) => w.m).sort((a, b) => a.month - b.month)
+    : []
+  const wonIds = new Set(past.map((w) => w.m.id))
+  const remaining = group ? group.members.filter((m) => !wonIds.has(m.id)) : []
+  const done = total - remaining.length
+  const pct = total ? Math.round((done / total) * 100) : 0
 
   return (
     <div className={styles.overlay}>
@@ -49,6 +61,39 @@ export function WinnerOverlay() {
         <div className={styles.kicker}>Month {monthNum} winner</div>
         <div className={styles.name}>{member.name}</div>
         <div className={styles.amount}>₹{Number(pool).toLocaleString('en-IN')}</div>
+
+        {group && (
+          <div className={styles.details}>
+            <div className={styles.progressHead}>
+              <span>{done} of {total} months done</span>
+              <b>{remaining.length ? `${remaining.length} left` : 'Cycle complete'}</b>
+            </div>
+            <div className={styles.track} role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-label="Months done">
+              <i style={{ '--w': `${pct}%` }} />
+            </div>
+
+            <div className={styles.section}>Winners so far</div>
+            <ol className={styles.timeline}>
+              {past.map((w) => (
+                <li key={w.month} className={w.month === monthNum - 1 ? styles.now : ''}>
+                  <span className={styles.mnum}>M{w.month + 1}</span>
+                  <span className={styles.wname}>{w.m.name}</span>
+                </li>
+              ))}
+            </ol>
+
+            {remaining.length > 0 && (
+              <>
+                <div className={styles.section}>Still to win · {remaining.length}</div>
+                <div className={styles.chips}>
+                  {remaining.map((m) => <span key={m.id}>{m.name}</span>)}
+                </div>
+                <p className={styles.odds}>Next month each of them has a 1 in {remaining.length} chance. Everyone gets this summary by email.</p>
+              </>
+            )}
+          </div>
+        )}
+
         <Button variant="primary" size="lg" fullWidth onClick={hideWinner}>
           Back to the ledger
         </Button>

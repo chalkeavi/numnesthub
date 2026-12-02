@@ -35,3 +35,22 @@
   color: var(--gold-dark); background: var(--gold-lt); border: 1.5px solid var(--gold);
   padding: 4px 14px; border-radius: var(--r-sm); margin-bottom: 26px;
 }
+
+/* Summary under the winner: progress, past winners, who's left */
+.card { max-height: calc(100vh - 40px); overflow-y: auto; }
+.details { text-align: left; margin: -8px 0 22px; display: grid; gap: 8px; }
+.progressHead { display: flex; justify-content: space-between; gap: 10px; font-size: .86rem; font-weight: 600; color: var(--text); }
+.progressHead b { color: var(--accent); }
+.track { height: 10px; border-radius: 999px; background: var(--gold-lt); overflow: hidden; }
+.track i { display: block; height: 100%; width: var(--w); border-radius: 999px; background: linear-gradient(90deg, #0ea5b7, #2563eb); animation: grow .9s .3s cubic-bezier(.2,.8,.2,1) backwards; }
+@keyframes grow { from { width: 0; } }
+.section { margin-top: 10px; font-family: var(--font-mono); font-size: .68rem; text-transform: uppercase; letter-spacing: .14em; color: var(--muted); }
+.timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 168px; overflow-y: auto; }
+.timeline li { display: flex; gap: 10px; align-items: center; padding: 6px 10px; border-radius: var(--r-sm); background: var(--surface-2); font-size: .9rem; }
+.timeline li.now { background: var(--gold-lt); font-weight: 700; }
+.mnum { font-family: var(--font-mono); font-size: .75rem; color: var(--muted); min-width: 28px; }
+.wname { min-width: 0; overflow-wrap: anywhere; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips span { font-size: .82rem; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--gold-lt); color: var(--text); border: 1px solid var(--border); }
+.odds { margin: 4px 0 0; font-size: .8rem; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .track i { animation: none; } }

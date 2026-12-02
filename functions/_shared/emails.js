@@ -183,28 +183,125 @@ export function buildReminderEmail(appUrl, group, member) {
   }
 }
 
+// Winners so far, oldest first: [{ month (0-based), member }]
+// Works with group.winners ({ month: memberId }, browser) or group.draws ([{ month_index, member_id }], server)
+function winnersSoFar(group) {
+  const pairs = group.draws
+    ? group.draws.map((d) => [Number(d.month_index), d.member_id])
+    : Object.entries(group.winners || {}).map(([m, id]) => [Number(m), id])
+  return pairs
+    .sort((a, b) => a[0] - b[0])
+    .map(([month, id]) => ({ month, member: group.members.find((m) => m.id === id) }))
+    .filter((w) => w.member)
+}
+
+// Email-safe progress bar (tables, no CSS gradients on the fill so every client draws it)
+const progressBar = (done, total) => {
+  const pct = Math.max(2, Math.round((done / Math.max(total, 1)) * 100))
+  return `
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 6px;border-collapse:separate;">
+    <tr>
+      <td width="${pct}%" style="height:12px;background:${C.teal};border-radius:999px 0 0 999px;font-size:0;line-height:0;">&nbsp;</td>
+      <td width="${100 - pct}%" style="height:12px;background:${C.goldLt};border-radius:0 999px 999px 0;font-size:0;line-height:0;">&nbsp;</td>
+    </tr>
+  </table>`
+}
+
+const sectionTitle = (text) =>
+  `<p style="margin:22px 0 8px;font-family:${MONO};font-size:11px;letter-spacing:2px;text-transform:uppercase;color:${C.muted};">${esc(text)}</p>`
+
 export function buildWinnerEmail(appUrl, group, winner, monthNum, member) {
-  const pot = inr(group.amount * group.members.length)
+  const total = group.members.length
+  const pot = inr(group.amount * total)
   const link = memberLink(appUrl, group, member)
   const isYou = winner.id === member.id
+  const past = winnersSoFar(group)
+  const wonIds = new Set(past.map((w) => w.member.id))
+  const remaining = group.members.filter((m) => !wonIds.has(m.id))
+  const left = remaining.length
+  const done = total - left
+  const youWon = past.find((w) => w.member.id === member.id)
+  const youWaiting = !youWon
+  const nextDate = left ? fmtDate(drawDateFor(group, done)) : null
+
+  const yourLine = isYou
+    ? `The wheel picked you for Month ${monthNum}. Your admin will arrange the payout of ${pot}.`
+    : youWon
+      ? `You already won in Month ${youWon.month + 1}. Keep paying your share until the cycle ends.`
+      : left
+        ? `You're still in. ${left} member${left > 1 ? 's' : ''} left, so your chance next month is 1 in ${left}.`
+        : ''
+
+  // Timeline rows: every month drawn so far, this month highlighted
+  const rows = past.map((w) => {
+    const current = w.month === monthNum - 1
+    const you = w.member.id === member.id
+    const bg = current ? C.goldLt : 'transparent'
+    return `
+      <tr>
+        <td style="padding:9px 10px;background:${bg};border-top:1px solid ${C.line};font-family:${MONO};font-size:12px;color:${C.muted};white-space:nowrap;">M${w.month + 1}</td>
+        <td style="padding:9px 10px;background:${bg};border-top:1px solid ${C.line};font-family:${SANS};font-size:12px;color:${C.muted};white-space:nowrap;">${esc(fmtDate(drawDateFor(group, w.month)))}</td>
+        <td style="padding:9px 10px;background:${bg};border-top:1px solid ${C.line};font-family:${SANS};font-size:14px;font-weight:${current ? 800 : 600};color:${C.ink};">${esc(w.member.name)}${you ? ` <span style="font-size:11px;font-weight:700;color:${C.teal};">(you)</span>` : ''}${current ? ` <span style="font-size:11px;font-weight:700;color:${C.goldDk};">· this month</span>` : ''}</td>
+      </tr>`
+  }).join('')
+
+  const chips = remaining.map((m) => {
+    const you = m.id === member.id
+    return `<span style="display:inline-block;margin:0 6px 8px 0;padding:6px 12px;border-radius:999px;font-family:${SANS};font-size:13px;font-weight:600;${you ? `background:${C.teal};color:#ffffff;` : `background:${C.goldLt};color:${C.tealDeep};border:1px solid #bfe3e8;`}">${esc(m.name)}${you ? ' (you)' : ''}</span>`
+  }).join('')
+
+  const spotlight = `
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0 6px;">
+    <tr><td style="border-radius:16px;background:${C.teal};background-image:${GRAD};padding:22px 22px 20px;">
+      <p style="margin:0 0 6px;font-family:${MONO};font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#d8f3f7;">Month ${monthNum} of ${total} · winner</p>
+      <p style="margin:0 0 10px;font-family:${SANS};font-size:28px;line-height:1.15;font-weight:800;color:#ffffff;">${isYou ? 'You! 🎉' : `🏆 ${esc(winner.name)}`}</p>
+      <span style="display:inline-block;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);font-family:${MONO};font-size:18px;font-weight:700;color:#ffffff;">${esc(pot)}</span>
+    </td></tr>
+  </table>`
+
+  const progress = `
+    ${sectionTitle('Where the circle stands')}
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+      <td style="font-family:${SANS};font-size:14px;font-weight:700;color:${C.ink};">${done} of ${total} months done</td>
+      <td align="right" style="font-family:${SANS};font-size:14px;font-weight:700;color:${left ? C.teal : C.goldDk};">${left ? `${left} left` : 'Cycle complete'}</td>
+    </tr></table>
+    ${progressBar(done, total)}
+    ${nextDate ? `<p style="margin:2px 0 0;font-family:${SANS};font-size:12px;color:${C.muted};">Next draw: <b style="color:${C.ink};">${esc(nextDate)}</b></p>` : ''}`
+
+  const timeline = `
+    ${sectionTitle('Winners so far')}
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid ${C.line};border-radius:12px;border-collapse:separate;overflow:hidden;">
+      ${rows}
+    </table>`
+
+  const still = left ? `
+    ${sectionTitle(`Still to win · ${left}`)}
+    <div>${chips}</div>` : ''
+
   return {
-    subject: isYou ? `🏆 You won Month ${monthNum} of ${group.name}!` : `🏆 ${winner.name} won Month ${monthNum} of ${group.name}`,
+    subject: isYou
+      ? `🏆 You won Month ${monthNum} of ${group.name}!`
+      : `🏆 ${winner.name} won Month ${monthNum} of ${group.name} · ${left} left`,
     text:
       `Hi ${member.name},\n\n` +
-      `${isYou ? 'You' : winner.name} won the Month ${monthNum} draw of "${group.name}".\n` +
-      `Prize amount: ${pot}\n\n` +
+      `${isYou ? 'You' : winner.name} won the Month ${monthNum} draw of "${group.name}" (${pot}).\n` +
+      (yourLine ? `${yourLine}\n` : '') + '\n' +
+      `Progress: ${done} of ${total} months done${left ? `, ${left} left. Next draw: ${nextDate}` : '. Cycle complete'}.\n\n` +
+      `Winners so far:\n` + past.map((w) => `  Month ${w.month + 1} (${fmtDate(drawDateFor(group, w.month))}): ${w.member.name}${w.member.id === member.id ? ' (you)' : ''}`).join('\n') + '\n\n' +
+      (left ? `Still to win:\n  ${remaining.map((m) => m.name + (m.id === member.id ? ' (you)' : '')).join(', ')}\n\n` : '') +
       `Open your group:\n${link}\n\n` +
       `– BhishiPay`,
     html: layout({
-      preheader: `${isYou ? 'You' : winner.name} won Month ${monthNum} · ${pot}`,
+      preheader: `${isYou ? 'You' : winner.name} won Month ${monthNum} · ${pot} · ${left ? `${left} left` : 'cycle complete'}`,
       body:
-        kicker(`Month ${monthNum} draw · ${group.name}`) +
-        heading(isYou ? 'Congratulations, it’s you!' : `${esc(winner.name)} won this month`) +
-        stamp(pot) +
-        para(isYou
-          ? `Hi ${esc(member.name)}, the wheel picked you for Month ${monthNum}. Your admin will arrange the payout.`
-          : `Hi ${esc(member.name)}, the wheel has spoken. You’re still in for the coming months.`) +
-        button(link, 'See the ledger'),
+        kicker(`${group.name} · Month ${monthNum} draw`) +
+        spotlight +
+        (yourLine ? para(`Hi ${esc(member.name)}, ${esc(yourLine.charAt(0).toLowerCase() + yourLine.slice(1))}`) : '') +
+        progress +
+        timeline +
+        still +
+        `<div style="height:18px;"></div>` +
+        button(link, youWaiting && left ? 'See the wheel' : 'See the ledger'),
     }),
   }
 }

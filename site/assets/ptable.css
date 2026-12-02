@@ -248,7 +248,7 @@
 
 /* themed effects (ptable-fx.js) */
 .pt-fx { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 55; }
-.fx-dizzy .el:not(.ph), .el-hero.fx-dizzy { animation: dizzy 1.8s ease-in-out; }
+.fx-dizzy .el:not(.ph), .el-hero.fx-dizzy { animation: dizzy 3s ease-in-out; }
 .fx-dizzy .el:nth-child(3n+1) { animation-delay: .08s; }
 .fx-dizzy .el:nth-child(3n+2) { animation-delay: .16s; }
 @keyframes dizzy { 20% { transform: rotate(-5deg) translateX(-2px); } 45% { transform: rotate(4deg) translateX(2px) translateY(1px); } 70% { transform: rotate(-2deg); } 100% { transform: none; } }

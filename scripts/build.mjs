@@ -30,7 +30,7 @@ function write(path, html) {
   writeFileSync(file, html);
 }
 
-function layout({ path, title, desc, body, crumbs = [], jsonld = [], page = 'page', noindex = false, head = '' }) {
+function layout({ path, title, desc, body, crumbs = [], jsonld = [], page = 'page', noindex = false, head = '', image = '/assets/og.png' }) {
   if (!noindex) pages.push(path);
   const crumbHtml = crumbs.length
     ? `<nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li>${crumbs.map(([n, u], i) => i === crumbs.length - 1 ? `<li aria-current="page">${esc(n)}</li>` : `<li><a href="${u}">${esc(n)}</a></li>`).join('')}</ol></nav>`
@@ -44,12 +44,13 @@ function layout({ path, title, desc, body, crumbs = [], jsonld = [], page = 'pag
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${ORIGIN}${path}">
-${noindex ? '<meta name="robots" content="noindex">' : ''}
+${noindex ? '<meta name="robots" content="noindex">' : '<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">'}
 <meta property="og:type" content="website"><meta property="og:site_name" content="NumNestHub">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${ORIGIN}${path}">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="${ORIGIN}${image}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${ORIGIN}${image}">
 <meta name="theme-color" content="#f3f6f9">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css?v=${VERSION}">
@@ -81,9 +82,9 @@ ${body}
 </main>
 <footer class="site-footer">
   <div class="wrap footer-inner">
-    <div class="footer-brand"><a class="brand" href="/">${LOGO}<span>NumNest<b>Hub</b></span></a><p>Free, fast, private calculators. Everything runs in your browser.</p></div>
+    <div class="footer-brand"><a class="brand" href="/">${LOGO}<span>NumNest<b>Hub</b></span></a><p>Free, fast, private calculators and a student-friendly periodic table. Everything runs in your browser.</p></div>
     <div class="footer-cols">
-      <div><h3>Calculators</h3>${Object.entries(CATEGORIES).map(([k, c]) => `<a href="/${k}/">${c.name}</a>`).join('')}<a href="/calculators/">All calculators</a></div>
+      <div><h3>Calculators</h3>${Object.entries(CATEGORIES).map(([k, c]) => `<a href="/${k}/">${c.name}</a>`).join('')}<a href="/calculators/">All calculators</a><a href="/science/periodic-table/">Periodic Table</a></div>
       <div><h3>Popular</h3>${['compound-interest', 'percentage', 'bmi', 'gpa', 'loan-emi'].map((s) => { const c = CALCS.find((x) => x.slug === s); return `<a href="${urlFor(c)}">${c.short}</a>`; }).join('')}</div>
       <div><h3>NumNestHub</h3><a href="/about/">About</a><a href="/privacy/">Privacy Policy</a><a href="/terms/">Terms of Use</a><a href="/contact/">Contact</a></div>
     </div>
@@ -190,7 +191,8 @@ for (const c of CALCS) {
     { '@context': 'https://schema.org', '@type': 'WebApplication', name: c.name, url: ORIGIN + urlFor(c), applicationCategory: c.cat === 'finance' ? 'FinanceApplication' : c.cat === 'fitness' ? 'HealthApplication' : 'UtilitiesApplication', operatingSystem: 'Any', description: c.desc, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } },
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: ct.faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
   ];
-  write(urlFor(c), layout({ path: urlFor(c), title: `${c.name} – Free & Instant | NumNestHub`, desc: c.desc, body, crumbs: [[cat.name, `/${c.cat}/`], [c.short, urlFor(c)]], jsonld, page: 'calc' }));
+  const metaDesc = [`${c.desc} Free and instant, with the formula and a worked example.`, `${c.desc} Free, instant, no sign-up.`, c.desc].find((d) => d.length <= 158);
+  write(urlFor(c), layout({ path: urlFor(c), title: `${c.name} – Free & Instant | NumNestHub`, desc: metaDesc, body, crumbs: [[cat.name, `/${c.cat}/`], [c.short, urlFor(c)]], jsonld, page: 'calc' }));
 }
 
 // ---------- hub, home, categories ----------
@@ -199,16 +201,17 @@ write('/calculators/', layout({ path: '/calculators/', title: 'All Free Online C
 
 for (const [k, cat] of Object.entries(CATEGORIES)) {
   const list = CALCS.filter((c) => c.cat === k);
-  write(`/${k}/`, layout({ path: `/${k}/`, title: `${cat.name} Calculators | NumNestHub`, desc: `${cat.blurb} Free ${cat.name.toLowerCase()} calculators: ${list.map((c) => c.short).join(', ')}.`, page: 'hub', crumbs: [[cat.name, `/${k}/`]], body: `<div class="hub-head"><h1>${cat.name} calculators</h1><p class="lead">${cat.blurb}</p></div>${grid(list, false)}<p class="center"><a class="btn-ghost" href="/calculators/">See all calculators</a></p>${adSlot('ad-wide')}` }));
+  write(`/${k}/`, layout({ path: `/${k}/`, title: `${cat.name} Calculators | NumNestHub`, desc: ((d) => (d.length > 158 ? d.slice(0, 155).replace(/,?\s+\S*$/, '') + '…' : d))(`${cat.blurb} Free ${cat.name.toLowerCase()} calculators: ${list.map((c) => c.short).join(', ')}.`), page: 'hub', crumbs: [[cat.name, `/${k}/`]], body: `<div class="hub-head"><h1>${cat.name} calculators</h1><p class="lead">${cat.blurb}</p></div>${grid(list, false)}<p class="center"><a class="btn-ghost" href="/calculators/">See all calculators</a></p>${adSlot('ad-wide')}` }));
 }
 
 write('/', layout({
-  path: '/', page: 'hub', title: 'NumNestHub – Free Online Calculators & Bhishi Group Manager', desc: 'Calm, fast and free calculators for finance, fitness and everyday maths, plus a simple Bhishi (rotating savings group) manager. No sign-up.',
-  jsonld: [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'NumNestHub', url: ORIGIN + '/', potentialAction: { '@type': 'SearchAction', target: ORIGIN + '/calculators/?q={q}', 'query-input': 'required name=q' } }],
+  path: '/', page: 'hub', title: 'NumNestHub – Free Calculators, Periodic Table & Bhishi Manager', desc: 'Free online calculators for money, health and everyday maths, an interactive periodic table for students, and a simple Bhishi group manager. No sign-up.',
+  jsonld: [{ '@context': 'https://schema.org', '@type': 'Organization', name: 'NumNestHub', url: ORIGIN + '/', logo: ORIGIN + '/assets/logo-512.png', email: 'hello@numnesthub.com' }, { '@context': 'https://schema.org', '@type': 'WebSite', name: 'NumNestHub', url: ORIGIN + '/', potentialAction: { '@type': 'SearchAction', target: ORIGIN + '/calculators/?q={q}', 'query-input': 'required name=q' } }],
   body: `<section class="hero"><p class="eyebrow">Free · Private · No sign-up</p><h1>Every number you need,<br><span class="grad">in one calm place.</span></h1><p class="lead">Money, health and everyday maths calculators that update as you type. Pick one below and watch it open.</p></section>
 ${grid(CALCS)}
 <section class="home-cards">
   <a class="card bhishi-card" href="/bhishi/">${icon('group')}<div><h2>Bhishi group manager</h2><p>Create a group, invite members on WhatsApp, track monthly draws and winners. Free.</p><span class="link-arrow">Open Bhishi →</span></div></a>
+  <a class="card bhishi-card" href="/science/periodic-table/">${icon('atom')}<div><h2>Interactive periodic table</h2><p>All 118 elements with trend views, memory tricks and quick games for students.</p><span class="link-arrow">Explore the table →</span></div></a>
   <div class="card"><h2>Why NumNestHub?</h2><ul class="ticks"><li>Results update live with sliders and quick presets</li><li>Each tool explains its formula with a worked example</li><li>Works offline-fast on any phone; nothing you type is uploaded</li></ul></div>
 </section>
 ${adSlot('ad-wide')}`,
@@ -222,9 +225,9 @@ pages.push('/bhishi/')
 // ---------- static info pages ----------
 const info = (path, title, desc, html) => write(path, layout({ path, title: `${title} | NumNestHub`, desc, crumbs: [[title, path]], body: `<article class="card prose narrow"><h1>${title}</h1>${html}</article>` }));
 info('/about/', 'About', 'About NumNestHub, a free collection of calculators and the Bhishi group manager.', `<p>NumNestHub is a free collection of calculators for money, health and everyday maths, plus a simple manager for Bhishi (rotating savings) groups. Our goal is simple: answers you can trust, explained in plain language, without sign-ups or clutter.</p><p>Every calculator runs entirely in your browser. The numbers you type are not sent to our servers. Each tool explains the formula it uses and walks through a real example, so you can check the maths yourself.</p><p>We are an independent site supported by advertising. If you spot an error or want a new calculator, please <a href="/contact/">get in touch</a>.</p>`);
-info('/privacy/', 'Privacy Policy', 'How NumNestHub handles your data, cookies and advertising.', `<p><em>Last updated: ${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</em></p><h2>Calculators</h2><p>Calculator inputs are processed in your browser and are not sent to or stored on our servers. We may remember small preferences, such as your chosen currency, in your browser's local storage.</p><h2>Bhishi groups</h2><p>If you create or join a Bhishi group, we store the group name, amount, dates, member names and phone numbers needed to run the group. This data is stored with our database provider (Supabase) and is visible only to members of that group via their invite link. Ask the group admin or contact us to delete a group.</p><h2>Advertising and cookies</h2><p>We use Google AdSense to show ads. Google and its partners use cookies to serve ads based on your prior visits to this and other websites. You can opt out of personalised advertising at <a href="https://www.google.com/settings/ads" rel="nofollow">Google Ads Settings</a> or <a href="https://www.aboutads.info/choices/" rel="nofollow">aboutads.info</a>. Where required by law (for example in the EEA and UK), we ask for your consent before using such cookies.</p><h2>Analytics</h2><p>We may use privacy-friendly, aggregate analytics to understand which pages are used. These do not identify you personally.</p><h2>Children</h2><p>This site is not directed at children under 13.</p><h2>Contact</h2><p>Questions about privacy? See our <a href="/contact/">contact page</a>.</p>`);
-info('/terms/', 'Terms of Use', 'Terms of use for NumNestHub calculators and tools.', `<p>By using NumNestHub you agree to these terms.</p><h2>Information only</h2><p>Calculators provide estimates for general information and education. They are not financial, tax, medical or legal advice. Always confirm important numbers with a qualified professional or the relevant provider.</p><h2>No warranty</h2><p>We work hard to keep every formula accurate, but the site is provided "as is" without warranties of any kind. We are not liable for decisions made based on results from this site.</p><h2>Bhishi groups</h2><p>The Bhishi manager is a record-keeping tool. NumNestHub does not collect, hold or transfer money and is not a party to any arrangement between group members. Members are responsible for following local laws on savings groups.</p><h2>Acceptable use</h2><p>Do not misuse the site, attempt to disrupt it, or use it to send unsolicited messages.</p><h2>Changes</h2><p>We may update these terms; continued use means you accept the updated version.</p>`);
-info('/contact/', 'Contact', 'Contact NumNestHub with feedback, corrections or calculator requests.', `<p>We read every message. Found a mistake, want a new calculator, or have a question about Bhishi groups?</p><p>Email: <a href="mailto:hello@numnesthub.com">hello@numnesthub.com</a></p><p>We usually reply within two working days.</p>`);
+info('/privacy/', 'Privacy Policy', 'How NumNestHub handles your data, cookies and advertising. Calculator inputs stay in your browser; Bhishi group data is stored securely with Supabase.', `<p><em>Last updated: ${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</em></p><h2>Calculators</h2><p>Calculator inputs are processed in your browser and are not sent to or stored on our servers. We may remember small preferences, such as your chosen currency, in your browser's local storage.</p><h2>Bhishi groups</h2><p>If you create or join a Bhishi group, we store the group name, amount, dates, member names and phone numbers needed to run the group. This data is stored with our database provider (Supabase) and is visible only to members of that group via their invite link. Ask the group admin or contact us to delete a group.</p><h2>Advertising and cookies</h2><p>We use Google AdSense to show ads. Google and its partners use cookies to serve ads based on your prior visits to this and other websites. You can opt out of personalised advertising at <a href="https://www.google.com/settings/ads" rel="nofollow">Google Ads Settings</a> or <a href="https://www.aboutads.info/choices/" rel="nofollow">aboutads.info</a>. Where required by law (for example in the EEA and UK), we ask for your consent before using such cookies.</p><h2>Analytics</h2><p>We may use privacy-friendly, aggregate analytics to understand which pages are used. These do not identify you personally.</p><h2>Children</h2><p>This site is not directed at children under 13.</p><h2>Contact</h2><p>Questions about privacy? See our <a href="/contact/">contact page</a>.</p>`);
+info('/terms/', 'Terms of Use', 'Terms of use for NumNestHub: free calculators, the interactive periodic table and the Bhishi group manager. Information only, no warranty.', `<p>By using NumNestHub you agree to these terms.</p><h2>Information only</h2><p>Calculators provide estimates for general information and education. They are not financial, tax, medical or legal advice. Always confirm important numbers with a qualified professional or the relevant provider.</p><h2>No warranty</h2><p>We work hard to keep every formula accurate, but the site is provided "as is" without warranties of any kind. We are not liable for decisions made based on results from this site.</p><h2>Bhishi groups</h2><p>The Bhishi manager is a record-keeping tool. NumNestHub does not collect, hold or transfer money and is not a party to any arrangement between group members. Members are responsible for following local laws on savings groups.</p><h2>Acceptable use</h2><p>Do not misuse the site, attempt to disrupt it, or use it to send unsolicited messages.</p><h2>Changes</h2><p>We may update these terms; continued use means you accept the updated version.</p>`);
+info('/contact/', 'Contact', 'Contact NumNestHub with feedback, corrections, calculator requests or questions about the periodic table and Bhishi groups. We reply within two days.', `<p>We read every message. Found a mistake, want a new calculator, or have a question about Bhishi groups?</p><p>Email: <a href="mailto:hello@numnesthub.com">hello@numnesthub.com</a></p><p>We usually reply within two working days.</p>`);
 
 // ---------- 404, sitemap, robots ----------
 // Science: interactive periodic table + one page per element

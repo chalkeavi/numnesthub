@@ -187,9 +187,9 @@ function elementPage(e, { layout, write, icon, esc, adSlot }) {
   </aside>
 </div>`;
   const path = urlOf(e);
-  const title = `${e.n} (${e.s}): Element ${e.z} Facts, Uses & Electron Configuration | NumNestHub`;
+  const title = [`${e.n} (${e.s}): Atomic Number ${e.z}, Uses & Electron Configuration`, `${e.n} (${e.s}): Atomic Number ${e.z}, Facts & Uses`].find((t) => t.length <= 62) || `${e.n} (${e.s}): Element ${e.z} Facts`;
   let desc = `${e.n} (${e.s}) is element ${e.z}, ${article(cat.name)} ${cat.name.toLowerCase()}. Electron configuration ${e.conf}, ${val.n} valence electron${val.n === 1 ? '' : 's'}, uses, properties and an easy memory trick.`;
-  if (desc.length > 165) desc = desc.slice(0, 162).replace(/\s+\S*$/, '') + '…';
+  if (desc.length > 158) desc = desc.slice(0, 155).replace(/,?\s+\S*$/, '') + '…';
   const jsonld = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, ans]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: ans } })) }];
   write(path, layout({ path, title, desc, body, page: 'science', head: '<link rel="stylesheet" href="/assets/ptable.css?v=__V__"><script type="module" src="/assets/ptable-el.js?v=__V__"></script>', crumbs: [['Science', BASE], ['Periodic Table', BASE], [e.n, path]].filter((c, i) => i !== 0), jsonld }));
 }
@@ -292,7 +292,7 @@ function tablePage({ layout, write, icon, esc, adSlot }) {
   write(BASE, layout({
     path: BASE, page: 'science', title: 'Interactive Periodic Table: Trends, Tricks & Games | NumNestHub',
     desc: 'A free interactive periodic table for students: tap any of the 118 elements, see trends light up, learn easy memory tricks and test yourself with quick games.',
-    crumbs: [['Periodic Table', BASE]], jsonld, body,
+    crumbs: [['Periodic Table', BASE]], jsonld, body, image: '/assets/og-ptable.png',
     head: '<link rel="stylesheet" href="/assets/ptable.css?v=__V__"><script type="module" src="/assets/ptable.js?v=__V__"></script>',
   }));
 }

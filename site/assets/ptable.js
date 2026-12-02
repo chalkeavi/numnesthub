@@ -1,5 +1,6 @@
 // Interactive periodic table: colour modes, element details, search, tricks and three games.
 import { ELEMENTS } from './elements.js';
+import { playElement, stopFx, fxEnabled } from './ptable-fx.js';
 import { CATS, TRICK_SETS, fmtDensity, fmtNum, fmtTemp, shellsSvg, stateAt, urlOf, valence } from './ptable-lib.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -168,6 +169,27 @@ function init() {
     }
   }
 
+  // Themed effects: hover (with a short pause) on mouse, tap on touch; off during games or when switched off
+  let fxOn = fxEnabled && store.get('pt-fx') !== 'off';
+  const fxBtn = $('.pt-fx-toggle');
+  const syncFx = () => { if (!fxBtn) return; fxBtn.hidden = !fxEnabled; fxBtn.setAttribute('aria-pressed', String(fxOn)); fxBtn.textContent = fxOn ? '✨ Effects on' : 'Effects off'; };
+  fxBtn?.addEventListener('click', () => { fxOn = !fxOn; store.set('pt-fx', fxOn ? 'on' : 'off'); if (!fxOn) stopFx(); syncFx(); });
+  syncFx();
+  const playFor = (e, cell) => {
+    if (!fxOn || game) return;
+    const r = cell.getBoundingClientRect();
+    playElement(e, { origin: { x: r.left + r.width / 2, y: r.top + r.height / 2 }, dizzyTarget: grid });
+  };
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    let timer = 0; let lastZ = 0;
+    grid.addEventListener('pointerover', (ev) => {
+      const cell = ev.target.closest('.el[data-z]'); if (!cell) return;
+      const z = Number(cell.dataset.z); if (z === lastZ) return;
+      clearTimeout(timer); timer = setTimeout(() => { lastZ = z; playFor(byZ(z), cell); }, 320);
+    });
+    grid.addEventListener('pointerleave', () => { clearTimeout(timer); lastZ = 0; });
+  }
+
   grid.addEventListener('click', (ev) => {
     const cell = ev.target.closest('.el[data-z]'); if (!cell) return;
     if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button !== 0) return;
@@ -175,6 +197,7 @@ function init() {
     const e = byZ(Number(cell.dataset.z));
     if (game && game.onCell) { game.onCell(e, cell); return; }
     select(e);
+    if (!matchMedia('(hover: hover) and (pointer: fine)').matches) playFor(e, cell);
   });
 
   $$('.pt-modes .chip').forEach((c) => c.addEventListener('click', () => { if (game) stopFind(); setMode(c.dataset.mode); }));
@@ -239,7 +262,7 @@ function init() {
     setMode('cat'); clearHighlight(); closeSheet();
     const pool = ELEMENTS.slice(0, Number(findOpts.pool));
     let queue = shuffle(pool); let score = 0; let misses = 0; let wrongNow = 0; let target; let left = 60;
-    grid.classList.add('is-game'); legend.hidden = true; if (findOpts.diff !== 'names') grid.classList.add(findOpts.diff === 'blank' ? 'g-blank' : 'g-symbols');
+    grid.classList.add('is-game'); legend.hidden = true; stopFx(); if (findOpts.diff !== 'names') grid.classList.add(findOpts.diff === 'blank' ? 'g-blank' : 'g-symbols');
     body.innerHTML = '<div class="g-setup"><p>Game on! Tap elements on the table above.</p><button type="button" class="btn-ghost g-stop">Stop</button></div>';
     $('.g-stop', body).addEventListener('click', () => endFind(true));
     const next = () => { if (!queue.length) queue = shuffle(pool); target = queue.pop(); wrongNow = 0; bar(); };

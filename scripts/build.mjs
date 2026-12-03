@@ -1,6 +1,6 @@
 // Static page generator for numnesthub.com
 // Usage: node scripts/build.mjs   → writes HTML pages, sitemap.xml and robots.txt into ./site
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CALCS, CATEGORIES, ICONS, urlFor } from '../site/assets/calcs.js';
@@ -24,8 +24,20 @@ const navMenu = (key, ico, label, items) => `<div class="nav-menu" data-nav="${k
         <div class="nav-drop">${items.map(([href, i, title, sub]) => `<a href="${href}">${icon(i)}<span><strong>${title}</strong><small>${sub}</small></span></a>`).join('')}</div>
       </div>`;
 
+// Sitemap <lastmod> must be honest or Google ignores it: a page keeps its previous date unless its
+// content really changed (the ?v= cache-buster and the footer year are not content changes).
+const today = new Date().toISOString().slice(0, 10);
+const SITEMAP = join(ROOT, 'sitemap.xml');
+const prevLastmod = Object.fromEntries(existsSync(SITEMAP)
+  ? [...readFileSync(SITEMAP, 'utf8').matchAll(/<loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod>/g)].map(([, loc, d]) => [loc.replace(ORIGIN, ''), d])
+  : []);
+const lastmod = {};
+const normalise = (html) => html.replace(/\?v=[a-z0-9]+/g, '').replace(/© \d{4}/g, '');
+
 function write(path, html) {
   const file = join(ROOT, path.endsWith('/') ? path + 'index.html' : path);
+  const same = existsSync(file) && normalise(readFileSync(file, 'utf8')) === normalise(html);
+  lastmod[path] = same && prevLastmod[path] ? prevLastmod[path] : today;
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, html);
 }
@@ -51,8 +63,7 @@ ${noindex ? '<meta name="robots" content="noindex">' : '<meta name="robots" cont
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${ORIGIN}${image}">
 <meta name="theme-color" content="#f3f6f9">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/style.css?v=${VERSION}">
 ${head.replaceAll('__V__', VERSION)}
 <!-- Google AdSense: paste the auto-ads / publisher script here once the site is approved. -->
@@ -84,9 +95,9 @@ ${body}
   <div class="wrap footer-inner">
     <div class="footer-brand"><a class="brand" href="/">${LOGO}<span>NumNest<b>Hub</b></span></a><p>Free, fast, private calculators and a student-friendly periodic table. Everything runs in your browser.</p></div>
     <div class="footer-cols">
-      <div><h3>Calculators</h3>${Object.entries(CATEGORIES).map(([k, c]) => `<a href="/${k}/">${c.name}</a>`).join('')}<a href="/calculators/">All calculators</a><a href="/science/periodic-table/">Periodic Table</a></div>
-      <div><h3>Popular</h3>${['compound-interest', 'percentage', 'bmi', 'gpa', 'loan-emi'].map((s) => { const c = CALCS.find((x) => x.slug === s); return `<a href="${urlFor(c)}">${c.short}</a>`; }).join('')}</div>
-      <div><h3>NumNestHub</h3><a href="/about/">About</a><a href="/privacy/">Privacy Policy</a><a href="/terms/">Terms of Use</a><a href="/contact/">Contact</a></div>
+      <div><h2>Calculators</h2>${Object.entries(CATEGORIES).map(([k, c]) => `<a href="/${k}/">${c.name}</a>`).join('')}<a href="/calculators/">All calculators</a><a href="/science/periodic-table/">Periodic Table</a></div>
+      <div><h2>Popular</h2>${['compound-interest', 'percentage', 'bmi', 'gpa', 'loan-emi'].map((s) => { const c = CALCS.find((x) => x.slug === s); return `<a href="${urlFor(c)}">${c.short}</a>`; }).join('')}</div>
+      <div><h2>NumNestHub</h2><a href="/about/">About</a><a href="/privacy/">Privacy Policy</a><a href="/terms/">Terms of Use</a><a href="/contact/">Contact</a></div>
     </div>
   </div>
   <div class="wrap footer-bottom">© ${YEAR} NumNestHub. Results are estimates for information only and are not financial, medical or legal advice.</div>
@@ -104,7 +115,7 @@ function tile(c, i) {
   </a>`;
 }
 function grid(list, withChips = true) {
-  const chips = withChips ? `<div class="chips" role="tablist" aria-label="Filter calculators"><button class="chip is-on" data-filter="all" type="button">All</button>${Object.entries(CATEGORIES).map(([k, c]) => `<button class="chip" data-filter="${k}" type="button" data-cat="${k}"><i></i>${c.name}</button>`).join('')}</div>` : '';
+  const chips = withChips ? `<div class="chips" role="group" aria-label="Filter calculators"><button class="chip is-on" data-filter="all" type="button" aria-pressed="true">All</button>${Object.entries(CATEGORIES).map(([k, c]) => `<button class="chip" data-filter="${k}" type="button" data-cat="${k}" aria-pressed="false"><i></i>${c.name}</button>`).join('')}</div>` : '';
   const cats = Object.keys(CATEGORIES).filter((k) => list.some((c) => c.cat === k));
   let i = 0;
   const groups = cats.map((k) => {
@@ -223,9 +234,11 @@ ${adSlot('ad-wide')}`,
 pages.push('/bhishi/')
 
 // ---------- static info pages ----------
+// Change this date whenever the privacy policy text changes (it used to show the build date, which was misleading).
+const PRIVACY_UPDATED = 'December 2, 2026';
 const info = (path, title, desc, html) => write(path, layout({ path, title: `${title} | NumNestHub`, desc, crumbs: [[title, path]], body: `<article class="card prose narrow"><h1>${title}</h1>${html}</article>` }));
 info('/about/', 'About', 'About NumNestHub, a free collection of calculators and the Bhishi group manager.', `<p>NumNestHub is a free collection of calculators for money, health and everyday maths, plus a simple manager for Bhishi (rotating savings) groups. Our goal is simple: answers you can trust, explained in plain language, without sign-ups or clutter.</p><p>Every calculator runs entirely in your browser. The numbers you type are not sent to our servers. Each tool explains the formula it uses and walks through a real example, so you can check the maths yourself.</p><p>We are an independent site supported by advertising. If you spot an error or want a new calculator, please <a href="/contact/">get in touch</a>.</p>`);
-info('/privacy/', 'Privacy Policy', 'How NumNestHub handles your data, cookies and advertising. Calculator inputs stay in your browser; Bhishi group data is stored securely with Supabase.', `<p><em>Last updated: ${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</em></p><h2>Calculators</h2><p>Calculator inputs are processed in your browser and are not sent to or stored on our servers. We may remember small preferences, such as your chosen currency, in your browser's local storage.</p><h2>Bhishi groups</h2><p>If you create or join a Bhishi group, we store the group name, amount, dates, member names and phone numbers needed to run the group. This data is stored with our database provider (Supabase) and is visible only to members of that group via their invite link. The person who created a group can delete it, or you can contact us to delete one. A deleted group is hidden from its members at once, kept for 30 days so it can be restored if it was deleted by mistake, and then permanently removed.</p><h2>Site administration</h2><p>The site owner can view a list of all Bhishi groups (group name, amount, dates, member names and who has won each month) to provide support, keep the service running and prevent abuse. Member email addresses and phone numbers are shown to the site owner only in masked form (for example a***@g***.com and ******1234). This access is protected by an email login code and a separate secret key, and is not used for marketing.</p><h2>Advertising and cookies</h2><p>We use Google AdSense to show ads. Google and its partners use cookies to serve ads based on your prior visits to this and other websites. You can opt out of personalised advertising at <a href="https://www.google.com/settings/ads" rel="nofollow">Google Ads Settings</a> or <a href="https://www.aboutads.info/choices/" rel="nofollow">aboutads.info</a>. Where required by law (for example in the EEA and UK), we ask for your consent before using such cookies.</p><h2>Analytics</h2><p>We may use privacy-friendly, aggregate analytics to understand which pages are used. These do not identify you personally.</p><h2>Children</h2><p>This site is not directed at children under 13.</p><h2>Contact</h2><p>Questions about privacy? See our <a href="/contact/">contact page</a>.</p>`);
+info('/privacy/', 'Privacy Policy', 'How NumNestHub handles your data, cookies and advertising. Calculator inputs stay in your browser; Bhishi group data is stored securely with Supabase.', `<p><em>Last updated: ${PRIVACY_UPDATED}</em></p><h2>Calculators</h2><p>Calculator inputs are processed in your browser and are not sent to or stored on our servers. We may remember small preferences, such as your chosen currency, in your browser's local storage.</p><h2>Bhishi groups</h2><p>If you create or join a Bhishi group, we store the group name, amount, dates, member names and phone numbers needed to run the group. This data is stored with our database provider (Supabase) and is visible only to members of that group via their invite link. The person who created a group can delete it, or you can contact us to delete one. A deleted group is hidden from its members at once, kept for 30 days so it can be restored if it was deleted by mistake, and then permanently removed.</p><h2>Site administration</h2><p>The site owner can view a list of all Bhishi groups (group name, amount, dates, member names and who has won each month) to provide support, keep the service running and prevent abuse. Member email addresses and phone numbers are shown to the site owner only in masked form (for example a***@g***.com and ******1234). This access is protected by an email login code and a separate secret key, and is not used for marketing.</p><h2>Advertising and cookies</h2><p>We use Google AdSense to show ads. Google and its partners use cookies to serve ads based on your prior visits to this and other websites. You can opt out of personalised advertising at <a href="https://www.google.com/settings/ads" rel="nofollow">Google Ads Settings</a> or <a href="https://www.aboutads.info/choices/" rel="nofollow">aboutads.info</a>. Where required by law (for example in the EEA and UK), we ask for your consent before using such cookies.</p><h2>Analytics</h2><p>We may use privacy-friendly, aggregate analytics to understand which pages are used. These do not identify you personally.</p><h2>Children</h2><p>This site is not directed at children under 13.</p><h2>Contact</h2><p>Questions about privacy? See our <a href="/contact/">contact page</a>.</p>`);
 info('/terms/', 'Terms of Use', 'Terms of use for NumNestHub: free calculators, the interactive periodic table and the Bhishi group manager. Information only, no warranty.', `<p>By using NumNestHub you agree to these terms.</p><h2>Information only</h2><p>Calculators provide estimates for general information and education. They are not financial, tax, medical or legal advice. Always confirm important numbers with a qualified professional or the relevant provider.</p><h2>No warranty</h2><p>We work hard to keep every formula accurate, but the site is provided "as is" without warranties of any kind. We are not liable for decisions made based on results from this site.</p><h2>Bhishi groups</h2><p>The Bhishi manager is a record-keeping tool. NumNestHub does not collect, hold or transfer money and is not a party to any arrangement between group members. Members are responsible for following local laws on savings groups.</p><h2>Acceptable use</h2><p>Do not misuse the site, attempt to disrupt it, or use it to send unsolicited messages.</p><h2>Changes</h2><p>We may update these terms; continued use means you accept the updated version.</p>`);
 info('/contact/', 'Contact', 'Contact NumNestHub with feedback, corrections, calculator requests or questions about the periodic table and Bhishi groups. We reply within two days.', `<p>We read every message. Found a mistake, want a new calculator, or have a question about Bhishi groups?</p><p>Email: <a href="mailto:hello@numnesthub.com">hello@numnesthub.com</a></p><p>We usually reply within two working days.</p>`);
 
@@ -234,7 +247,6 @@ info('/contact/', 'Contact', 'Contact NumNestHub with feedback, corrections, cal
 buildPeriodicTable({ layout, write, icon, esc, adSlot });
 
 write('/404.html', layout({ path: '/404.html', noindex: true, title: 'Page not found | NumNestHub', desc: 'Page not found.', page: 'hub', body: `<div class="hub-head"><h1>That page wandered off.</h1><p class="lead">Try one of these calculators instead.</p></div>${grid(CALCS, false)}` }));
-const today = new Date().toISOString().slice(0, 10);
-writeFileSync(join(ROOT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `  <url><loc>${ORIGIN}${p}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
-writeFileSync(join(ROOT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`);
+writeFileSync(SITEMAP, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `  <url><loc>${ORIGIN}${p}</loc><lastmod>${lastmod[p] || prevLastmod[p] || today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+writeFileSync(join(ROOT, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${ORIGIN}/sitemap.xml\n`);
 console.log(`Built ${pages.length} pages + 404, sitemap.xml, robots.txt`);

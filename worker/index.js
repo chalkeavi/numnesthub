@@ -31,9 +31,13 @@ export default {
       return handler({ request: new Request(request, { body }), env, ctx })
     }
 
-    // Every Bhishi group page loads the single-page app
+    // Every Bhishi group page loads the single-page app. Group pages are private, so keep them
+    // out of search results (the public /bhishi/ landing page stays indexable).
     if (url.pathname.startsWith('/bhishi/dashboard/')) {
-      return env.ASSETS.fetch(new Request(new URL('/bhishi/', url), request))
+      const page = await env.ASSETS.fetch(new Request(new URL('/bhishi/', url), request))
+      const res = new Response(page.body, page)
+      res.headers.set('X-Robots-Tag', 'noindex, nofollow')
+      return res
     }
 
     // Hidden site-owner page: not linked anywhere, never indexed or cached

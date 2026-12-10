@@ -167,6 +167,7 @@ for (const c of CALCS) {
         <div class="calc-actions">
           ${hasMoney ? `<label class="cur-pick"><span class="sr">Currency</span><select data-currency aria-label="Currency"></select></label>` : ''}
           <button type="button" class="btn-ghost" data-share title="Copy a link with these inputs">Share</button>
+          <button type="button" class="btn-ghost btn-wa" data-wa title="Send this result on WhatsApp" aria-label="Send this result on WhatsApp"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1c-1 -.4-1.6-1-2-2l1-1-1-2z"/></svg><span class="wa-txt">WhatsApp</span></button>
           <button type="button" class="btn-ghost" data-reset>Reset</button>
         </div>
       </div>

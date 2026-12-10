@@ -290,12 +290,15 @@ function init() {
     const { score, misses } = game.result(); stopFind();
     const key = `pt-find-${findOpts.pool}-${findOpts.diff}`; const best = Number(store.get(key) || 0);
     if (!aborted && score > best) store.set(key, String(score));
-    body.innerHTML = `<div class="g-end"><div class="big">${score}</div><p>${aborted ? 'Stopped early.' : `found in 60 seconds${misses ? `, with ${misses} wrong tap${misses > 1 ? 's' : ''}` : ', with no wrong taps!'}`}${!aborted && score > best ? ' <b>New best!</b>' : best ? ` Best: ${Math.max(best, score)}.` : ''}</p><button type="button" class="btn g-again">Play again</button> <button type="button" class="btn-ghost g-change">Change settings</button></div>`;
+    body.innerHTML = `<div class="g-end"><div class="big">${score}</div><p>${aborted ? 'Stopped early.' : `found in 60 seconds${misses ? `, with ${misses} wrong tap${misses > 1 ? 's' : ''}` : ', with no wrong taps!'}`}${!aborted && score > best ? ' <b>New best!</b>' : best ? ` Best: ${Math.max(best, score)}.` : ''}</p><button type="button" class="btn g-again">Play again</button> <button type="button" class="btn-ghost g-change">Change settings</button>${!aborted && score ? `<p>${waBtn(`I found ${score} element${score === 1 ? '' : 's'} in 60 seconds on the NumNestHub periodic table game.`)}</p>` : ''}</div>`;
     $('.g-again', body).addEventListener('click', startFind);
     $('.g-change', body).addEventListener('click', findSetup);
     $('.pt-games').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
   }
 
+  const GAME_NAME = { symbol: 'Symbol sprint', duel: 'Trend duel' };
+  // "Challenge a friend" on WhatsApp after a game: the link opens the games section
+  const waBtn = (text) => `<a class="btn-ghost btn-wa g-wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`${text} Can you beat me? ${location.origin}${location.pathname}#games`)}">Challenge a friend on WhatsApp</a>`;
   // Quiz engine shared by Symbol sprint and Trend duel (10 rounds each)
   function quiz(makeRound, key) {
     let i = 0; let score = 0; const N = 10; const used = new Set();
@@ -318,7 +321,7 @@ function init() {
     const finish = () => {
       const k = `pt-${key}`; const best = Number(store.get(k) || 0); if (score > best) store.set(k, String(score));
       const msg = score === N ? 'Perfect score!' : score >= 7 ? 'Great work.' : score >= 4 ? 'Getting there: play again and it will stick.' : 'Every round teaches you something. Try again!';
-      body.innerHTML = `<div class="g-end"><div class="big">${score} / ${N}</div><p>${msg}${score > best ? ' <b>New best!</b>' : best ? ` Best: ${best} / ${N}.` : ''}</p><button type="button" class="btn g-again">Play again</button></div>`;
+      body.innerHTML = `<div class="g-end"><div class="big">${score} / ${N}</div><p>${msg}${score > best ? ' <b>New best!</b>' : best ? ` Best: ${best} / ${N}.` : ''}</p><button type="button" class="btn g-again">Play again</button><p>${waBtn(`I scored ${score}/${N} in ${GAME_NAME[key] || 'the periodic table quiz'} on NumNestHub.`)}</p></div>`;
       $('.g-again', body).addEventListener('click', () => quiz(makeRound, key));
     };
     round();

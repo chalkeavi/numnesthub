@@ -4,6 +4,7 @@ import { ELEMENTS } from '../site/assets/elements.js';
 import { CATS, MNEMONICS, TRICK_SETS, fmtDensity, fmtNum, fmtTemp, mnemonicWords, mnemonicsFor, shellsSvg, slugOf, toC, urlOf, valence } from '../site/assets/ptable-lib.js';
 
 const BASE = '/science/periodic-table/';
+const WA_ICON = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1c-1 -.4-1.6-1-2-2l1-1-1-2z"/></svg>';
 const bySym = Object.fromEntries(ELEMENTS.map((e) => [e.s, e]));
 const atPos = new Map(ELEMENTS.map((e) => [`${e.x},${e.y}`, e]));
 const at = (x, y) => atPos.get(`${x},${y}`);
@@ -167,6 +168,7 @@ function elementPage(e, { layout, write, icon, esc, adSlot }) {
       <h2>Where you meet ${esc(e.n.toLowerCase())}</h2>
       <p>${esc(e.use)}</p>
       <p><strong>Fun fact:</strong> ${esc(e.fact)}</p>
+      <p class="share-row"><a class="btn-ghost btn-wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`${e.n} (${e.s}), element ${e.z}: ${e.fact} More: https://numnesthub.com${urlOf(e)}`)}">${WA_ICON}Share this fact on WhatsApp</a></p>
       <h2>Discovery and name</h2>
       <p>${/ancient|prehistory|antiquity/i.test(e.yr + e.by) ? `${esc(e.n)} has been known since ancient times${e.z === 30 ? '. ' + esc(e.by) + '.' : ', long before anyone knew what an element was.'}` : `${esc(e.n)} was discovered in ${esc(e.yr)} (${esc(e.by)}).`}${e.lat ? ` Its symbol ${e.s} comes from its Latin name, <em>${e.lat}</em>, which is why it does not match the English name.` : ''}</p>
       ${e.rad ? `<p class="note">${esc(e.n)} is radioactive: it has no stable isotopes.</p>` : ''}

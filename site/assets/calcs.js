@@ -212,6 +212,55 @@ export const CALCS = [
     },
   },
   {
+    slug: 'bhishi', cat: 'finance', icon: 'group', anim: 'coin',
+    name: 'Bhishi / BC Committee Calculator', short: 'Bhishi / Committee',
+    desc: 'Work out your Bhishi (BC / committee) payout, what you pay in, and whether your turn gains or loses compared with a recurring deposit.',
+    fields: [
+      { id: 'a', label: 'Monthly amount per member', type: 'number', unit: 'money', value: 2000, min: 100, max: 100000, step: 100, slider: true, presets: [1000, 2000, 5000] },
+      { id: 'm', label: 'Number of members (= months)', type: 'number', suffix: 'members', value: 12, min: 2, max: 50, step: 1, slider: true },
+      { id: 'k', label: 'Your turn (month you get the pool)', type: 'number', suffix: 'month', value: 3, min: 1, max: 50, step: 1, slider: true },
+      { id: 'r', label: 'Compare with a deposit earning', type: 'number', suffix: '%', value: 7, min: 0, max: 15, step: 0.25, presets: [6, 7, 8] },
+    ],
+    compute(v, f) {
+      const m = Math.max(2, Math.round(v.m)); const k = Math.min(m, Math.max(1, Math.round(v.k)));
+      const pool = v.a * m; const i = Math.pow(1 + v.r / 100, 1 / 12) - 1;
+      // Value of every cash flow at the end of the Bhishi: you pay at the start of each month, the pool is paid out in month k
+      let fvPaid = 0; for (let t = 1; t <= m; t++) fvPaid += v.a * Math.pow(1 + i, m - t);
+      const gain = pool * Math.pow(1 + i, m - k) - fvPaid;
+      const early = m - k; const rows = []; let net = 0;
+      for (let t = 1; t <= m; t++) { net += (t === k ? pool : 0) - v.a; rows.push([t, f.money(v.a), t === k ? f.money(pool) : '—', (net < 0 ? '−' : '') + f.money(Math.abs(net))]); }
+      return {
+        main: { label: `Your payout in month ${k} of ${m}`, value: f.money(pool), sub: gain >= 0 ? `About ${f.money(gain)} better than saving in a ${f.num(v.r)}% deposit` : `About ${f.money(-gain)} less than saving in a ${f.num(v.r)}% deposit`, tone: gain >= 0 ? 'good' : 'warn' },
+        items: [
+          { label: 'Total you pay in', value: f.money(pool) },
+          early ? { label: 'Interest-free advance', value: f.money(v.a * early) } : { label: 'Saved before your payout', value: f.money(pool) },
+          { label: `Paid up to month ${k}`, value: f.money(v.a * k) },
+        ],
+        bar: [{ label: `Paid by month ${k}`, value: v.a * k }, { label: 'Paid after your turn', value: v.a * early }],
+        table: { title: 'Month-by-month', head: ['Month', 'You pay', 'You receive', 'Your position'], rows },
+      };
+    },
+    content: {
+      intro: `<p>A <strong>Bhishi</strong> (भिशी in Marathi), also called a <strong>BC</strong>, <strong>committee</strong> (कमेटी) or rotating savings group, is a group of friends, neighbours or colleagues who each pay the same amount every month. Each month one member takes the whole pool, usually by a lucky draw, until everyone has had a turn. This calculator shows what you pay, what you get, and whether your turn works out better or worse than putting the same money in a recurring deposit.</p><p>Running a Bhishi yourself? The free <a href="/bhishi/">NumNestHub Bhishi manager</a> keeps the member list, draw dates and monthly winners in one place, with an animated draw for the admin.</p>`,
+      how: `<p>Everyone pays in exactly as much as they take out, so in plain rupees nobody gains or loses. What changes is <em>when</em> you get the money:</p>
+<ul><li><strong>An early turn</strong> is like an interest-free loan. You receive the full pool before you have paid most of it in, then repay it month by month.</li><li><strong>A late turn</strong> is like a savings plan that pays no interest. You pay in for months and get your money back at the end, without the interest a bank deposit would have added.</li></ul>
+<p>The calculator values every payment at the same point in time, the end of the Bhishi, using the deposit rate you enter. If the payout is worth more than your payments, your turn beat the deposit; if it is worth less, the deposit would have earned more. Members in the middle roughly break even.</p>`,
+      formula: `<p class="formula">Pool = A × M</p><p class="formula">Gain = Pool × (1 + i)<sup>M − k</sup> − Σ<sub>t=1..M</sub> A × (1 + i)<sup>M − t</sup></p>
+<ul><li><strong>A</strong>: monthly amount per member</li><li><strong>M</strong>: number of members, which is also the number of months</li><li><strong>k</strong>: the month you receive the pool</li><li><strong>i</strong>: monthly rate equivalent to the deposit rate you compare with</li></ul>
+<p>Payments are assumed at the start of each month, with the draw in the same month. The interest-free advance is the part of the pool you receive before paying it in: A × (M − k).</p>`,
+      example: `<p>Twelve members each pay <strong>₹2,000</strong> a month, so the pool is <strong>₹24,000</strong>. You win the draw in <strong>month 3</strong>.</p>
+<ol><li>By month 3 you have paid ₹6,000 and you receive ₹24,000, an interest-free advance of <strong>₹18,000</strong>.</li><li>You keep paying ₹2,000 for the remaining 9 months, so in total you pay ₹24,000, exactly the pool.</li><li>Compared with a 7% recurring deposit, getting the money early is worth about <strong>₹490</strong> to you. The member who wins in month 12 is about ₹760 behind the same deposit.</li></ol>`,
+      faqs: [
+        ['What is a Bhishi?', 'A Bhishi is a rotating savings group. Members pay a fixed amount every month and one member takes the whole pool each month, usually chosen by a draw, until every member has received it once. It is known as Bhishi in Maharashtra and as BC or committee in North India.'],
+        ['Is a Bhishi the same as a chit fund?', 'They work on the same idea. A chit fund is usually run by a registered company that runs an auction and keeps a fee. A Bhishi is usually an informal group of people who know each other, with a lucky draw and no fee.'],
+        ['Who gains in a Bhishi?', 'In money terms nobody: everyone pays in what they take out. Early winners get the benefit of an interest-free loan; late winners give up the interest they could have earned. Many groups accept this because the draw decides fairly and it builds a saving habit.'],
+        ['What if the group uses bidding instead of a draw?', 'In a bidding (auction) Bhishi, a member who wants the pool early accepts less than the full amount and the discount is shared among the others. This calculator covers the simple draw format where the winner gets the full pool.'],
+        ['Is it legal to run a Bhishi?', 'Small informal savings groups among friends and family are common across India. Larger commercial schemes run as a business must be registered under the Chit Funds Act, 1982 and state rules. If in doubt, check your state\'s rules before collecting money from people you do not know.'],
+        ['How do I keep track of who has won?', 'Use the free NumNestHub Bhishi manager: create the group, add members, and the admin runs the monthly draw from the app. Everyone can see the draw dates and past winners.'],
+      ],
+    },
+  },
+  {
     slug: 'fixed-deposit', cat: 'finance', icon: 'lock', anim: 'spin',
     name: 'Fixed Deposit (FD) Calculator', short: 'Fixed Deposit',
     desc: 'Calculate fixed deposit maturity value and interest earned for any rate, tenure and compounding frequency.',

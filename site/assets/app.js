@@ -51,6 +51,7 @@ function initCalc(root) {
     defaults[f.id] = d;
   }
   const prev = { bar: null, gauge: null, main: null };
+  let last = null;
 
   // GPA-style repeating rows
   const gradeOpts = c.grades ? Object.keys(c.grades) : [];
@@ -92,7 +93,7 @@ function initCalc(root) {
     for (const f of c.fields) if (f.when) { const box = $(`[data-field="${f.id}"]`, form); if (box) box.hidden = !f.when(v); }
     for (const b of $$('.preset', form)) { const inp = $(`[name="${b.dataset.for}"]`, form); b.classList.toggle('is-on', inp && Number(inp.value) === Number(b.dataset.preset)); }
     let r; try { r = c.compute(v, fmt); } catch (e) { console.error(e); r = { main: { label: 'Check your inputs', value: '—' } }; }
-    render(r);
+    last = r; render(r);
   }
 
   function render(r) {
@@ -160,11 +161,21 @@ function initCalc(root) {
     update();
     const head = $('.head-icon'); if (head) replayIcon(head);
   });
-  $('[data-share]', root)?.addEventListener('click', async (e) => {
+  const shareUrl = () => {
     const v = read(); const p = new URLSearchParams();
     for (const f of c.fields) p.set(f.id, f.type === 'rows' ? JSON.stringify(v[f.id]) : v[f.id]);
     const url = `${location.origin}${location.pathname}?${p}`;
     history.replaceState(history.state, '', url);
+    return url;
+  };
+  // WhatsApp: send the headline result plus a link that reopens these exact inputs
+  $('[data-wa]', root)?.addEventListener('click', () => {
+    const url = shareUrl(); const m = last?.main;
+    const text = m && m.value !== '—' ? `${m.label}: ${m.value} (${c.name})\nTry your own numbers: ${url}` : `${c.name}: ${url}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+  });
+  $('[data-share]', root)?.addEventListener('click', async (e) => {
+    const url = shareUrl();
     const btn = e.currentTarget; const old = btn.textContent;
     try { if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({ title: document.title, url }); else { await navigator.clipboard.writeText(url); btn.textContent = 'Link copied ✓'; } } catch { btn.textContent = 'Copy failed'; }
     setTimeout(() => { btn.textContent = old; }, 1800);

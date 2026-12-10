@@ -426,3 +426,7 @@ tbody tr:hover { background: #f6fbfc; }
 .soon-kicker { margin: 0 0 6px; font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
 .soon h1 { margin: 0 0 10px; }
 .soon-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+.calc-actions .btn-wa { color: #128c4a; }
+.calc-actions .btn-wa:hover { border-color: #25d366; color: #0b6b38; }
+.calc-actions .btn-wa .ico { width: 16px; height: 16px; }
+@media (max-width: 520px) { .calc-actions .btn-wa { padding: 0 11px; } .calc-actions .wa-txt { display: none; } }

@@ -1,6 +1,7 @@
 // NumNestHub calculator registry.
 // Shared by the browser (assets/app.js) and the static page generator (scripts/build.mjs).
 // Each calculator: slug, cat, name, short, icon, anim, fields, compute(v, f), content.
+import { MORE_CALCS, MORE_ICONS } from './calcs-more.js';
 
 export const CATEGORIES = {
   finance: { name: 'Finance', blurb: 'Loans, savings, investing and everyday money maths.' },
@@ -767,6 +768,10 @@ export const CALCS = [
     },
   },
 ];
+
+// December 2026 additions (finance + tools) live in calcs-more.js
+CALCS.push(...MORE_CALCS);
+Object.assign(ICONS, MORE_ICONS);
 
 export const bySlug = Object.fromEntries(CALCS.map((c) => [c.slug, c]));
 export const urlFor = (c) => `/${c.cat}/${c.slug}/`;

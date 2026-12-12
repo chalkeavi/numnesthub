@@ -457,3 +457,18 @@ tbody tr:hover { background: #f6fbfc; }
   .cc-name { font-size: .92rem; }
   .is-tabbed .cat-group { padding: 14px 12px 2px; }
 }
+
+/* ── December 2026 calculators: input errors, multi-column rows, official sources ── */
+.r-errors { margin-bottom: 12px; padding: 12px 14px; border-radius: 12px; background: #fdf2f1; border: 1px solid #f3c9c3; color: #9b3326; font-size: .9rem; }
+.r-errors ul { margin: 6px 0 0; padding-left: 18px; }
+.r-errors li + li { margin-top: 2px; }
+.field-rows.rows-cols-5 .rows-head, .field-rows.rows-cols-5 .row { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, .9fr) minmax(0, .9fr) 28px; gap: 6px; }
+.field-rows.rows-cols-5 .rows-head { font-size: .7rem; letter-spacing: .02em; }
+.field-rows.rows-cols-5 .row .rm { width: 28px; }
+.field-rows.rows-cols-5 .row input { padding: 0 6px; }
+.sources { padding-left: 18px; }
+.sources li + li { margin-top: 4px; }
+.based-on { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: #f1f8fa; border: 1px solid #cfe6ec; font-size: .84rem; line-height: 1.5; color: var(--ink-2); }
+.based-on strong { color: var(--ink); }
+.based-on span { display: block; margin-top: 4px; color: var(--ink-3); }
+.based-on a { color: inherit; text-decoration: underline; }

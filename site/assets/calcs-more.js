@@ -3,7 +3,7 @@
 // Extra keys used only by these entries: content.sources ([label, url][]), content.note (custom disclaimer),
 // fixedCurrency (no currency picker; the calculator is US-specific), errors in compute() results.
 import * as M from './calc-math.js';
-import { US_TAX as T } from './tax-config.js';
+import { US_TAX as T, US_RULES_CHECKED } from './tax-config.js';
 
 const yearsOpts = (arr) => arr.map((y) => [y, `${y} years`]);
 const bad = (errors) => ({ errors, main: { label: 'Check your inputs', value: '—' } });
@@ -17,7 +17,8 @@ const FINANCE_NOTE = 'These are estimates for planning and education only, not f
 export const MORE_CALCS = [
   // ───────────────────────────── 1. 1031 exchange ─────────────────────────────
   {
-    slug: '1031-exchange', cat: 'finance', icon: 'swap', anim: 'flip', fixedCurrency: 'USD',
+    slug: '1031-exchange',
+    basedOn: { text: 'Section 1031 rules as described in the IRS Instructions for Form 8824 (realized gain, boot, basis of replacement property, 45/180-day deadlines).', checked: US_RULES_CHECKED }, cat: 'finance', icon: 'swap', anim: 'flip', fixedCurrency: 'USD',
     name: '1031 Exchange Calculator', short: '1031 Exchange',
     desc: 'Estimate the realized gain, deferred gain and taxable boot in a 1031 like-kind exchange of investment real estate, plus the basis of the new property.',
     fields: [
@@ -274,7 +275,8 @@ export const MORE_CALCS = [
 
   // ───────────────────────────── 6. Self-employed quarterly estimated tax ─────────────────────────────
   {
-    slug: 'quarterly-estimated-tax', cat: 'finance', icon: 'receipt', anim: 'print', fixedCurrency: 'USD',
+    slug: 'quarterly-estimated-tax',
+    basedOn: { text: T.basedOn, checked: T.checked }, cat: 'finance', icon: 'receipt', anim: 'print', fixedCurrency: 'USD',
     name: 'Quarterly Estimated Tax Calculator for Self-Employed', short: 'Quarterly Estimated Tax',
     seoTitle: `Quarterly Estimated Tax Calculator (${T.year}) for Self-Employed | NumNestHub`,
     desc: `Estimate your ${T.year} self-employment tax, federal income tax and quarterly estimated tax payment, using IRS brackets, standard deduction and wage base.`,
@@ -328,7 +330,8 @@ export const MORE_CALCS = [
 
   // ───────────────────────────── 7. Roth conversion ─────────────────────────────
   {
-    slug: 'roth-conversion', cat: 'finance', icon: 'growth', anim: 'grow', fixedCurrency: 'USD',
+    slug: 'roth-conversion',
+    basedOn: { text: 'IRS Retirement plans FAQs regarding IRAs and Publication 590-A: a Roth conversion is taxable in the year converted and can’t be recharacterized after 2017.', checked: US_RULES_CHECKED }, cat: 'finance', icon: 'growth', anim: 'grow', fixedCurrency: 'USD',
     name: 'Roth Conversion Calculator', short: 'Roth Conversion',
     desc: 'Compare converting a traditional IRA to a Roth IRA with leaving it alone: tax due now and the after-tax value of each choice when you withdraw.',
     fields: [
@@ -435,7 +438,8 @@ export const MORE_CALCS = [
 
   // ───────────────────────────── 9. Solar payback (tools) ─────────────────────────────
   {
-    slug: 'solar-payback', cat: 'tools', icon: 'sun', anim: 'spin',
+    slug: 'solar-payback',
+    basedOn: { text: 'IRS FAQs on the One, Big, Beautiful Bill: the section 25D Residential Clean Energy Credit is not allowed for installations completed after December 31, 2025. Savings maths follows U.S. Department of Energy guidance.', checked: US_RULES_CHECKED }, cat: 'tools', icon: 'sun', anim: 'spin',
     name: 'Solar Panel Payback Calculator', short: 'Solar Payback',
     desc: 'Estimate when home solar panels pay for themselves and your 25-year savings, from system cost, incentives, electric bill, offset and rising power prices.',
     fields: [

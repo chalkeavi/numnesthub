@@ -442,3 +442,7 @@ tbody tr:hover { background: #f6fbfc; }
 .field-rows.rows-cols-5 .row input { padding: 0 6px; }
 .sources { padding-left: 18px; }
 .sources li + li { margin-top: 4px; }
+.based-on { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: #f1f8fa; border: 1px solid #cfe6ec; font-size: .84rem; line-height: 1.5; color: var(--ink-2); }
+.based-on strong { color: var(--ink); }
+.based-on span { display: block; margin-top: 4px; color: var(--ink-3); }
+.based-on a { color: inherit; text-decoration: underline; }

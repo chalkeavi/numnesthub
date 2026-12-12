@@ -45,3 +45,10 @@ test('debt payoff: a minimum smaller than the interest is reported, not looped f
   const r = c.compute({ debts: [['Card', 10000, 24, 50]], extra: 0 }, f);
   assert.match(r.errors.join(' '), /never pay/);
 });
+
+test('US government-rule calculators carry a "Based on" source and check date', () => {
+  for (const slug of ['1031-exchange', 'quarterly-estimated-tax', 'roth-conversion', 'solar-payback']) {
+    const c = MORE_CALCS.find((x) => x.slug === slug);
+    assert.ok(c.basedOn?.text?.length > 40, slug); assert.match(c.basedOn.checked, /\d{4}/, slug);
+  }
+});

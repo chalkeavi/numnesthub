@@ -133,6 +133,8 @@ function initCalc(root) {
     if (r.table) {
       h += `<button type="button" class="btn-ghost tbl-toggle" aria-expanded="${open}">${esc(r.table.title)}</button><div class="tbl-wrap"${open ? '' : ' hidden'}><table><thead><tr>${r.table.head.map((x) => `<th scope="col">${esc(x)}</th>`).join('')}</tr></thead><tbody>${r.table.rows.map((row) => `<tr>${row.map((x) => `<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
     }
+    // US government-rule calculators: name the official source and when it was last checked, right under the result
+    if (c.basedOn) h += `<aside class="based-on" aria-label="Source of these figures"><strong>Based on:</strong> ${esc(c.basedOn.text)} <span>Figures last checked ${esc(c.basedOn.checked)}. Please confirm with <a href="https://www.irs.gov/" rel="noopener" target="_blank">IRS.gov</a> or a tax professional before you act.</span></aside>`;
     out.innerHTML = h;
     const main = $('.r-main', out); if (prev.main !== null && prev.main !== r.main.value && !reduce) { main.classList.add('pop'); }
     prev.main = r.main.value;

@@ -6,9 +6,15 @@
 
 export const TAX_YEAR = 2026;
 
+// Date the US government figures and rules on the 1031, Roth and solar pages were last checked on the official
+// sites below. Update this whenever you re-check them (also shown in the "Based on" box under each result).
+export const US_RULES_CHECKED = 'December 12, 2026';
+
 export const US_TAX = {
   year: 2026,
   checked: 'December 12, 2026',
+  // Shown in the "Based on" box under the result
+  basedOn: '2026 tax year: IRS Form 1040-ES (2026) and Rev. Proc. 2025-32 (brackets, standard deduction, QBI threshold); $184,500 Social Security wage base and 15.3% self-employment tax per IRS.gov.',
 
   // 2026 Form 1040-ES, "2026 Tax Rate Schedules" (also Rev. Proc. 2025-32, section 4.01)
   brackets: {

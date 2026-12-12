@@ -114,18 +114,41 @@ function tile(c, i) {
     <span class="tile-cat">${CATEGORIES[c.cat].name}</span>
   </a>`;
 }
-function grid(list, withChips = true) {
-  const chips = withChips ? `<div class="chips" role="group" aria-label="Filter calculators"><button class="chip is-on" data-filter="all" type="button" aria-pressed="true">All</button>${Object.entries(CATEGORIES).map(([k, c]) => `<button class="chip" data-filter="${k}" type="button" data-cat="${k}" aria-pressed="false"><i></i>${c.name}</button>`).join('')}</div>` : '';
-  const cats = Object.keys(CATEGORIES).filter((k) => list.some((c) => c.cat === k));
+// Pages that aren't calculators but live in a category tab (no launch animation; normal navigation).
+const EXTRA_TILES = [{ slug: 'periodic-table', cat: 'science', short: 'Periodic Table', icon: 'atom', anim: 'spin', href: '/science/periodic-table/', kw: 'periodic table elements chemistry atom science' }];
+const TAB_ORDER = ['finance', 'fitness', 'science', 'tools'];
+const catInfo = (k) => CATEGORIES[k] || { science: { name: 'Science', blurb: 'The interactive periodic table and science helpers.' } }[k];
+function extraTile(x, i) {
+  return `<a class="tile" href="${x.href}" data-slug="${x.slug}" data-cat="${x.cat}" data-kw="${esc(x.kw)}" style="--i:${i}">
+    <span class="tile-icon">${icon(x.icon)}</span>
+    <span class="tile-name">${esc(x.short)}</span>
+    <span class="tile-cat">${catInfo(x.cat).name}</span>
+  </a>`;
+}
+// withTabs: show a row of category cards; only the picked category's tiles are visible.
+// Every tile stays in the HTML (other groups just carry `hidden`), so all links remain crawlable.
+function grid(list, withTabs = true) {
+  const extras = withTabs ? EXTRA_TILES : [];
+  const keys = [...TAB_ORDER, ...Object.keys(CATEGORIES).filter((k) => !TAB_ORDER.includes(k))];
+  const cats = keys.filter((k) => catInfo(k) && (list.some((c) => c.cat === k) || extras.some((x) => x.cat === k)));
+  const first = cats[0];
   let i = 0;
   const groups = cats.map((k) => {
-    const items = list.filter((c) => c.cat === k);
-    const head = cats.length > 1 ? `<div class="cat-head"><span class="cat-badge">${icon(CAT_ICON[k])}</span><div><h2>${CATEGORIES[k].name} <small>${items.length}</small></h2><p>${CATEGORIES[k].blurb}</p></div><a class="cat-all" href="/${k}/">View all</a></div>` : '';
-    return `<section class="cat-group" data-cat="${k}" aria-label="${CATEGORIES[k].name} calculators">${head}<div class="tile-grid">${items.map((c) => tile(c, i++)).join('')}</div></section>`;
+    const items = list.filter((c) => c.cat === k); const ex = extras.filter((x) => x.cat === k);
+    const n = items.length + ex.length;
+    const head = cats.length > 1 ? `<div class="cat-head"><span class="cat-badge">${icon(CAT_ICON[k])}</span><div><h2>${catInfo(k).name} <small>${n}</small></h2><p>${catInfo(k).blurb}</p></div>${CATEGORIES[k] ? `<a class="cat-all" href="/${k}/">View all</a>` : ''}</div>` : '';
+    const tabAttrs = withTabs ? ` id="grp-${k}" role="tabpanel" aria-labelledby="tab-${k}"${k === first ? '' : ' hidden'}` : '';
+    return `<section class="cat-group" data-cat="${k}"${tabAttrs} aria-label="${catInfo(k).name} calculators">${head}<div class="tile-grid">${items.map((c) => tile(c, i++)).join('')}${ex.map((x) => extraTile(x, i++)).join('')}</div></section>`;
   }).join('');
-  return `${chips}<div class="tile-groups" data-grid>${groups}</div><p class="grid-empty" hidden>No calculator matches that search yet.</p>`;
+  const picker = withTabs ? `<h2 class="pick-title">Choose a category</h2><div class="cat-picker" role="tablist" aria-label="Calculator categories">${cats.map((k) => {
+    const items = list.filter((c) => c.cat === k); const ex = extras.filter((x) => x.cat === k);
+    const sub = items.length ? `${items.length + ex.length} ${items.length + ex.length === 1 ? 'tool' : 'tools'}` : ex.map((x) => x.short).join(', ');
+    const href = CATEGORIES[k] ? `/${k}/` : ex[0].href;
+    return `<a class="cat-card${k === first ? ' is-on' : ''}" id="tab-${k}" href="${href}" role="tab" data-pick="${k}" data-cat="${k}" aria-controls="grp-${k}" aria-selected="${k === first}"><span class="cat-badge">${icon(CAT_ICON[k])}</span><span class="cc-text"><span class="cc-name">${catInfo(k).name}</span><span class="cc-count">${sub}</span></span></a>`;
+  }).join('')}</div>` : '';
+  return `${picker}<div class="tile-groups${withTabs ? ' is-tabbed' : ''}" data-grid>${groups}</div><p class="grid-empty" hidden>No calculator matches that search yet.</p>`;
 }
-const CAT_ICON = { finance: 'coins', fitness: 'heart', tools: 'percent' };
+const CAT_ICON = { finance: 'coins', fitness: 'heart', science: 'atom', tools: 'percent' };
 const adSlot = (cls = '') => `<div class="ad-slot ${cls}" role="complementary" aria-label="Advertisement"><span>Advertisement</span></div>`;
 
 function fieldHtml(f) {

@@ -212,29 +212,55 @@ function replayIcon(el) {
   el.addEventListener('animationend', () => { el.classList.remove(a); void el.offsetWidth; el.classList.add('enter'); }, { once: true });
 }
 
-// ───────────── hub: tiles, chips, launch animation ─────────────
+// ───────────── hub: category cards, tiles, launch animation ─────────────
 function initHub(app) {
   const grid = $('[data-grid]', app); if (!grid) return;
-  $$('.chip', app).forEach((chip) => chip.addEventListener('click', () => {
-    $$('.chip', app).forEach((x) => { x.classList.toggle('is-on', x === chip); x.setAttribute('aria-pressed', String(x === chip)); });
-    const k = chip.dataset.filter; let i = 0;
-    $$('.tile', grid).forEach((t) => t.classList.toggle('is-hidden', false));
-    $$('.cat-group', grid).forEach((g) => { g.hidden = !(k === 'all' || g.dataset.cat === k); });
-    $$('.cat-group:not([hidden]) .tile', grid).forEach((t) => { t.style.setProperty('--i', i++); t.style.animation = 'none'; void t.offsetWidth; t.style.animation = ''; });
-    const inp = $('.search input'); if (inp) inp.value = '';
-    const empty = $('#app .grid-empty'); if (empty) empty.hidden = true;
-  }));
+  const cards = $$('.cat-card', app);
+  if (cards.length) {
+    let saved = null; try { saved = sessionStorage.getItem('nn-cat'); } catch {}
+    const start = saved && cards.some((c) => c.dataset.pick === saved) ? saved : (cards.find((c) => c.classList.contains('is-on')) || cards[0]).dataset.pick;
+    pickCat(start, false);
+    cards.forEach((card) => {
+      card.addEventListener('click', (e) => {
+        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault(); pickCat(card.dataset.pick, true);
+      });
+      card.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        e.preventDefault(); const i = cards.indexOf(card); const next = cards[(i + (e.key === 'ArrowRight' ? 1 : cards.length - 1)) % cards.length];
+        next.focus(); pickCat(next.dataset.pick, true);
+      });
+    });
+  }
   const q = new URLSearchParams(location.search).get('q');
   if (q) { const inp = $('.search input'); inp.value = q; filterTiles(q); }
 }
 
+function pickCat(k, animate) {
+  const grid = $('#app [data-grid]'); if (!grid) return;
+  try { sessionStorage.setItem('nn-cat', k); } catch {}
+  $$('#app .cat-card').forEach((c) => { const on = c.dataset.pick === k; c.classList.toggle('is-on', on); c.setAttribute('aria-selected', String(on)); c.tabIndex = on ? 0 : -1; });
+  const inp = $('.search input'); if (inp && inp.value) { inp.value = ''; closeSearch(); }
+  grid.classList.remove('is-searching');
+  const empty = $('#app .grid-empty'); if (empty) empty.hidden = true;
+  $$('.tile', grid).forEach((t) => t.classList.remove('is-hidden'));
+  $$('.cat-group', grid).forEach((g) => { g.hidden = g.dataset.cat !== k; });
+  if (animate) { let i = 0; $$('.cat-group:not([hidden]) .tile', grid).forEach((t) => { t.style.setProperty('--i', i++); t.style.animation = 'none'; void t.offsetWidth; t.style.animation = ''; }); }
+}
+
 function filterTiles(q) {
   const grid = $('#app [data-grid]'); if (!grid) return false;
+  const tabbed = grid.classList.contains('is-tabbed');
+  if (tabbed && !q.trim()) { const on = $('#app .cat-card.is-on'); if (on) pickCat(on.dataset.pick, false); return true; }
   const hits = new Set(search(q).map((c) => c.slug)); let shown = 0;
-  $$('.tile', grid).forEach((t) => { const ok = !q.trim() || hits.has(t.dataset.slug); t.classList.toggle('is-hidden', !ok); if (ok) shown++; });
+  const words = q.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  $$('.tile', grid).forEach((t) => {
+    const kw = t.dataset.kw; const ok = !q.trim() || hits.has(t.dataset.slug) || (kw && words.every((w) => kw.includes(w)));
+    t.classList.toggle('is-hidden', !ok); if (ok) shown++;
+  });
+  grid.classList.toggle('is-searching', tabbed && !!q.trim());
   $$('.cat-group', grid).forEach((g) => { g.hidden = !$('.tile:not(.is-hidden)', g); });
   const empty = $('#app .grid-empty'); if (empty) empty.hidden = shown > 0;
-  if (q.trim()) $$('#app .chip').forEach((x) => x.classList.toggle('is-on', x.dataset.filter === 'all'));
   return true;
 }
 

@@ -431,3 +431,29 @@ tbody tr:hover { background: #f6fbfc; }
 .btn-wa .ico { width: 16px; height: 16px; }
 .share-row { margin-top: 4px; }
 @media (max-width: 520px) { .calc-actions .btn-wa { padding: 0 11px; } .calc-actions .wa-txt { display: none; } }
+
+/* ── home / hub: category picker (one group visible at a time) ── */
+[data-cat="science"] { --c1: #fbbf24; --c2: #ea7a0c; --tint: #fff5e6; --ring: #f7d6a6; --shade: rgba(234, 122, 12, .5); }
+.pick-title { margin: 22px 0 12px; font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); text-align: center; }
+.cat-picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+.cat-card { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 18px; background: var(--card); border: 1.5px solid var(--line); box-shadow: var(--shadow); color: var(--ink); transition: transform .25s var(--ease), border-color .25s, background .25s, box-shadow .25s; }
+.cat-card:hover { color: var(--ink); transform: translateY(-2px); border-color: var(--ring); }
+.cat-card.is-on { background: linear-gradient(180deg, var(--tint), #fff 85%); border-color: var(--c2); box-shadow: 0 10px 26px -14px var(--shade); }
+.cat-card:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+.cat-card .cat-badge { width: 42px; height: 42px; }
+.cc-text { display: flex; flex-direction: column; min-width: 0; }
+.cc-name { font-weight: 700; font-size: .98rem; line-height: 1.2; }
+.cc-count { font-size: .8rem; color: var(--ink-3); font-weight: 500; }
+.cat-card.is-on .cc-count { color: var(--c2); font-weight: 600; }
+.is-tabbed .cat-head { display: none; }
+.is-tabbed.is-searching .cat-head { display: flex; }
+.is-tabbed .cat-group { padding-top: 18px; }
+.is-tabbed .tile-cat { display: none; }
+@media (max-width: 760px) {
+  .cat-picker { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .cat-card { flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px 14px; border-radius: 16px; }
+  .cat-card .cat-badge { width: 36px; height: 36px; border-radius: 11px; }
+  .cat-card .cat-badge .ico { width: 18px; height: 18px; }
+  .cc-name { font-size: .92rem; }
+  .is-tabbed .cat-group { padding: 14px 12px 2px; }
+}

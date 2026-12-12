@@ -431,3 +431,14 @@ tbody tr:hover { background: #f6fbfc; }
 .btn-wa .ico { width: 16px; height: 16px; }
 .share-row { margin-top: 4px; }
 @media (max-width: 520px) { .calc-actions .btn-wa { padding: 0 11px; } .calc-actions .wa-txt { display: none; } }
+
+/* ── December 2026 calculators: input errors, multi-column rows, official sources ── */
+.r-errors { margin-bottom: 12px; padding: 12px 14px; border-radius: 12px; background: #fdf2f1; border: 1px solid #f3c9c3; color: #9b3326; font-size: .9rem; }
+.r-errors ul { margin: 6px 0 0; padding-left: 18px; }
+.r-errors li + li { margin-top: 2px; }
+.field-rows.rows-cols-5 .rows-head, .field-rows.rows-cols-5 .row { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, .9fr) minmax(0, .9fr) 28px; gap: 6px; }
+.field-rows.rows-cols-5 .rows-head { font-size: .7rem; letter-spacing: .02em; }
+.field-rows.rows-cols-5 .row .rm { width: 28px; }
+.field-rows.rows-cols-5 .row input { padding: 0 6px; }
+.sources { padding-left: 18px; }
+.sources li + li { margin-top: 4px; }

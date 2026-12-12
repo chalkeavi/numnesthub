@@ -136,6 +136,9 @@ function fieldHtml(f) {
   if (f.type === 'date') {
     return `<div class="field" data-field="${f.id}"><label for="f-${f.id}">${f.label}</label><div class="input-wrap"><input type="date" id="f-${f.id}" name="${f.id}" value="${f.value}"></div></div>`;
   }
+  if (f.type === 'rows' && f.columns) {
+    return `<div class="field field-rows rows-cols-${f.columns.length + 1}" data-field="${f.id}"><div class="label-row"><label>${esc(f.label)}</label></div><div class="rows-head">${f.columns.map((col) => `<span>${esc(col.label)}</span>`).join('')}<span></span></div><div class="rows" data-rows></div><button type="button" class="btn-ghost" data-add-row>${esc(f.addLabel || '+ Add row')}</button></div>`;
+  }
   if (f.type === 'rows') {
     return `<div class="field field-rows" data-field="${f.id}"><div class="rows-head"><span>Course</span><span>Credits</span><span>Grade</span><span></span></div><div class="rows" data-rows></div><button type="button" class="btn-ghost" data-add-row>+ Add course</button></div>`;
   }
@@ -150,8 +153,11 @@ function fieldHtml(f) {
 // ---------- calculator pages ----------
 for (const c of CALCS) {
   const cat = CATEGORIES[c.cat];
-  const related = CALCS.filter((x) => x.cat === c.cat && x !== c).slice(0, 6);
-  const others = CALCS.filter((x) => x.cat !== c.cat).sort((a, b) => a.slug.localeCompare(b.slug)).filter((_, i) => i % 3 === 0).slice(0, 4);
+  // Pages built before the December 2026 additions keep their sidebars exactly as they were (no churn on existing pages);
+  // the new pages link to everything in their category.
+  const pool = c.added ? CALCS : CALCS.filter((x) => !x.added);
+  const related = pool.filter((x) => x.cat === c.cat && x !== c).slice(0, 6);
+  const others = CALCS.filter((x) => !x.added && x.cat !== c.cat).sort((a, b) => a.slug.localeCompare(b.slug)).filter((_, i) => i % 3 === 0).slice(0, 4);
   const hasMoney = c.fields.some((f) => f.unit === 'money');
   const ct = c.content;
   const body = `
@@ -165,7 +171,7 @@ for (const c of CALCS) {
       <div class="calc-top">
         <span class="live-dot">Live results</span>
         <div class="calc-actions">
-          ${hasMoney ? `<label class="cur-pick"><span class="sr">Currency</span><select data-currency aria-label="Currency"></select></label>` : ''}
+          ${hasMoney && !c.fixedCurrency ? `<label class="cur-pick"><span class="sr">Currency</span><select data-currency aria-label="Currency"></select></label>` : ''}
           <button type="button" class="btn-ghost" data-share title="Copy a link with these inputs">Share</button>
           <button type="button" class="btn-ghost btn-wa" data-wa title="Send this result on WhatsApp" aria-label="Send this result on WhatsApp"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1c-1 -.4-1.6-1-2-2l1-1-1-2z"/></svg><span class="wa-txt">WhatsApp</span></button>
           <button type="button" class="btn-ghost" data-reset>Reset</button>
@@ -186,9 +192,10 @@ for (const c of CALCS) {
       <h2>Worked example</h2>
       ${ct.example}
       ${ct.disclaimer || c.cat === 'fitness' ? '<p class="note">This tool gives general estimates and is not medical advice. Talk to a qualified professional about your own situation.</p>' : ''}
-      ${c.cat === 'finance' ? '<p class="note">Results are estimates for planning and education. They are not financial advice; actual rates, fees and taxes vary.</p>' : ''}
+      ${ct.note ? `<p class="note">${esc(ct.note)}</p>` : c.cat === 'finance' ? '<p class="note">Results are estimates for planning and education. They are not financial advice; actual rates, fees and taxes vary.</p>' : ''}
       <h2>Frequently asked questions</h2>
-      <div class="faqs">${ct.faqs.map(([q, a]) => `<details class="faq"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
+      <div class="faqs">${ct.faqs.map(([q, a]) => `<details class="faq"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>${ct.sources ? `
+      <h2>Official sources</h2><ul class="sources">${ct.sources.map(([label, href]) => `<li><a href="${esc(href)}" rel="noopener" target="_blank">${esc(label)}</a></li>`).join('')}</ul>` : ''}
     </article>
   </div>
   <aside class="sidebar">
@@ -204,7 +211,7 @@ for (const c of CALCS) {
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: ct.faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
   ];
   const metaDesc = [`${c.desc} Free and instant, with the formula and a worked example.`, `${c.desc} Free, instant, no sign-up.`, c.desc].find((d) => d.length <= 158);
-  write(urlFor(c), layout({ path: urlFor(c), title: `${c.name} – Free & Instant | NumNestHub`, desc: metaDesc, body, crumbs: [[cat.name, `/${c.cat}/`], [c.short, urlFor(c)]], jsonld, page: 'calc' }));
+  write(urlFor(c), layout({ path: urlFor(c), title: c.seoTitle || `${c.name} – Free & Instant | NumNestHub`, desc: metaDesc, body, crumbs: [[cat.name, `/${c.cat}/`], [c.short, urlFor(c)]], jsonld, page: 'calc' }));
 }
 
 // ---------- hub, home, categories ----------

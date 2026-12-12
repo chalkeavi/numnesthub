@@ -25,18 +25,22 @@ function guessCurrency() {
   return 'USD';
 }
 let currency = guessCurrency();
-const locale = () => (currency === 'INR' ? 'en-IN' : 'en-US');
-const fmt = {
-  money(n) {
-    if (!isFinite(n)) return '—';
-    const big = Math.abs(n) >= 1000;
-    return new Intl.NumberFormat(locale(), { style: 'currency', currency, maximumFractionDigits: big || currency === 'JPY' ? 0 : 2, minimumFractionDigits: big || currency === 'JPY' ? 0 : 2 }).format(n);
-  },
-  num(n, d = 2) { return isFinite(n) ? new Intl.NumberFormat(locale(), { maximumFractionDigits: d }).format(n) : '—'; },
-  int(n) { return isFinite(n) ? new Intl.NumberFormat(locale(), { maximumFractionDigits: 0 }).format(Math.round(n)) : '—'; },
-  pct(n, d = 2) { return isFinite(n) ? `${new Intl.NumberFormat(locale(), { maximumFractionDigits: d }).format(n)}%` : '—'; },
+const fmtFor = (cur) => {
+  const locale = () => (cur() === 'INR' ? 'en-IN' : 'en-US');
+  return {
+    money(n) {
+      const currency = cur();
+      if (!isFinite(n)) return '—';
+      const big = Math.abs(n) >= 1000;
+      return new Intl.NumberFormat(locale(), { style: 'currency', currency, maximumFractionDigits: big || currency === 'JPY' ? 0 : 2, minimumFractionDigits: big || currency === 'JPY' ? 0 : 2 }).format(n);
+    },
+    num(n, d = 2) { return isFinite(n) ? new Intl.NumberFormat(locale(), { maximumFractionDigits: d }).format(n) : '—'; },
+    int(n) { return isFinite(n) ? new Intl.NumberFormat(locale(), { maximumFractionDigits: 0 }).format(Math.round(n)) : '—'; },
+    pct(n, d = 2) { return isFinite(n) ? `${new Intl.NumberFormat(locale(), { maximumFractionDigits: d }).format(n)}%` : '—'; },
+    symbol() { return new Intl.NumberFormat(locale(), { style: 'currency', currency: cur() }).formatToParts(0).find((p) => p.type === 'currency')?.value || '$'; },
+  };
 };
-const curSymbol = () => new Intl.NumberFormat(locale(), { style: 'currency', currency }).formatToParts(0).find((p) => p.type === 'currency')?.value || '$';
+const fmt = fmtFor(() => currency);
 
 // ───────────── calculator widget ─────────────
 const isoDay = (offset = 0) => new Date(Date.now() + offset * 86400000 - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
@@ -44,6 +48,9 @@ const isoDay = (offset = 0) => new Date(Date.now() + offset * 86400000 - new Dat
 function initCalc(root) {
   const c = bySlug[root.dataset.calc]; if (!c) return;
   const form = $('.calc-form', root); const out = $('.results', root);
+  // US-only calculators (tax, IRA, 1031) always show dollars, whatever currency the visitor picked elsewhere
+  const F = c.fixedCurrency ? fmtFor(() => c.fixedCurrency) : fmt;
+  const rowsField = c.fields.find((x) => x.type === 'rows' && x.columns);
   const defaults = {};
   for (const f of c.fields) {
     let d = f.value;
@@ -55,7 +62,17 @@ function initCalc(root) {
 
   // GPA-style repeating rows
   const gradeOpts = c.grades ? Object.keys(c.grades) : [];
+  // Generic repeating rows (e.g. debt list): columns come from the field definition
+  function addColRow(row, animate = false) {
+    const wrap = $('[data-rows]', root); if (!wrap) return;
+    const el = document.createElement('div'); el.className = 'row' + (animate ? ' enter' : '');
+    el.innerHTML = rowsField.columns.map((col) => (col.type === 'text' ? `<input type="text" aria-label="${esc(col.label)}" placeholder="${esc(col.placeholder || col.label)}">` : `<input type="number" inputmode="decimal" aria-label="${esc(col.label)}" min="0" step="${col.step || 'any'}">`)).join('') + '<button type="button" class="rm" aria-label="Remove row">×</button>';
+    // Values from a share link are untrusted: set them as properties, never as HTML
+    $$('input', el).forEach((inp, i) => { const val = Array.isArray(row) ? row[i] : undefined; inp.value = rowsField.columns[i].type === 'text' ? String(val ?? '').slice(0, 40) : String(Number(val) || 0); });
+    wrap.append(el);
+  }
   function addRow(row = ['', 3, 'A'], animate = false) {
+    if (rowsField) return addColRow(row, animate);
     const wrap = $('[data-rows]', root); if (!wrap) return;
     const el = document.createElement('div'); el.className = 'row' + (animate ? ' enter' : '');
     el.innerHTML = `<input type="text" aria-label="Course name" placeholder="Course"><input type="number" inputmode="decimal" aria-label="Credits" min="0" step="0.5"><select aria-label="Grade">${gradeOpts.map((g) => `<option>${esc(g)}</option>`).join('')}</select><button type="button" class="rm" aria-label="Remove course">×</button>`;
@@ -79,6 +96,7 @@ function initCalc(root) {
   function read() {
     const v = {};
     for (const f of c.fields) {
+      if (f.type === 'rows' && f.columns) { v[f.id] = $$('.row', root).map((r) => $$('input', r).map((inp, i) => (f.columns[i].type === 'text' ? inp.value : parseFloat(inp.value) || 0))); continue; }
       if (f.type === 'rows') { v[f.id] = $$('.row', root).map((r) => { const [n, cr, g] = $$('input,select', r); return [n.value, parseFloat(cr.value) || 0, g.value]; }); continue; }
       const el = $(`[name="${f.id}"]`, form); const raw = el ? el.value : f.value;
       if (f.type === 'number') v[f.id] = parseFloat(raw) || 0;
@@ -92,13 +110,14 @@ function initCalc(root) {
     const v = read();
     for (const f of c.fields) if (f.when) { const box = $(`[data-field="${f.id}"]`, form); if (box) box.hidden = !f.when(v); }
     for (const b of $$('.preset', form)) { const inp = $(`[name="${b.dataset.for}"]`, form); b.classList.toggle('is-on', inp && Number(inp.value) === Number(b.dataset.preset)); }
-    let r; try { r = c.compute(v, fmt); } catch (e) { console.error(e); r = { main: { label: 'Check your inputs', value: '—' } }; }
+    let r; try { r = c.compute(v, F); } catch (e) { console.error(e); r = { main: { label: 'Check your inputs', value: '—' } }; }
     last = r; render(r);
   }
 
   function render(r) {
     const open = root.dataset.tblOpen ? root.dataset.tblOpen === '1' : !!r.table?.open;
-    let h = `<div class="r-main${r.main.tone ? ` tone-${r.main.tone}` : ''}"><div class="r-label">${esc(r.main.label)}</div><div class="r-value">${esc(r.main.value)}</div>${r.main.sub ? `<div class="r-sub">${esc(r.main.sub)}</div>` : ''}</div>`;
+    let h = r.errors?.length ? `<div class="r-errors" role="alert"><strong>Please fix:</strong><ul>${r.errors.map((e) => `<li>${esc(e)}</li>`).join('')}</ul></div>` : '';
+    h += `<div class="r-main${r.main.tone ? ` tone-${r.main.tone}` : ''}"><div class="r-label">${esc(r.main.label)}</div><div class="r-value">${esc(r.main.value)}</div>${r.main.sub ? `<div class="r-sub">${esc(r.main.sub)}</div>` : ''}</div>`;
     if (r.gauge) {
       const g = r.gauge; let lo = g.min;
       const segs = g.bands.map(([to, label, color]) => { const w = ((Math.min(to, g.max) - lo) / (g.max - g.min)) * 100; lo = to; return { w, label, color }; });
@@ -135,7 +154,7 @@ function initCalc(root) {
   // currency select
   const cs = $('[data-currency]', root);
   if (cs) { cs.innerHTML = CURRENCIES.map((k) => `<option${k === currency ? ' selected' : ''}>${k}</option>`).join(''); }
-  const paintCur = () => $$('[data-cur]', root).forEach((s) => { s.textContent = curSymbol(); });
+  const paintCur = () => $$('[data-cur]', root).forEach((s) => { s.textContent = F.symbol(); });
   paintCur();
 
   form.addEventListener('input', (e) => {
@@ -148,7 +167,7 @@ function initCalc(root) {
   form.addEventListener('click', (e) => {
     const p = e.target.closest('.preset');
     if (p) { const f = c.fields.find((x) => x.id === p.dataset.for); setValue(f, p.dataset.preset); update(); return; }
-    if (e.target.closest('[data-add-row]')) { addRow(['', 3, 'A'], true); update(); $$('.row input[type=text]', root).pop()?.focus(); return; }
+    if (e.target.closest('[data-add-row]')) { addRow(rowsField ? rowsField.columns.map((col) => col.def) : ['', 3, 'A'], true); update(); $$('.row input[type=text]', root).pop()?.focus(); return; }
     const rm = e.target.closest('.rm'); if (rm) { rm.closest('.row').remove(); update(); }
   });
   out.addEventListener('click', (e) => {
